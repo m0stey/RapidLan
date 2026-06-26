@@ -1,0 +1,27 @@
+import { Routes, Route } from 'react-router-dom'
+import { SettingsProvider } from './contexts/SettingsContext'
+import Layout from './components/Layout'
+import Home from './pages/Home'
+import TournamentPage from './pages/TournamentPage'
+import PlayersPage from './pages/PlayersPage'
+import HistoryPage from './pages/HistoryPage'
+import RosterPage from './pages/RosterPage'
+import SettingsPage from './pages/SettingsPage'
+
+export default function App() {
+  return (
+    <SettingsProvider>
+      <Routes>
+        <Route path="/" element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="tournament" element={<TournamentPage />} />
+          <Route path="tournament/:id" element={<TournamentPage />} />
+          <Route path="players" element={<PlayersPage />} />
+          <Route path="history" element={<HistoryPage />} />
+          <Route path="roster" element={<RosterPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+        </Route>
+      </Routes>
+    </SettingsProvider>
+  )
+}

@@ -1,0 +1,58 @@
+export const CLANS = {
+  KKK: { tag: 'KKK', name: 'Kuhl Kids Klub', color: '#38bdf8', textClass: 'text-sky-400',   borderClass: 'border-sky-400'  },
+  AE:  { tag: 'AE',  name: 'Alpha Erpel',     color: '#fb923c', textClass: 'text-orange-400', borderClass: 'border-orange-400' },
+}
+
+// id === name for simplicity (names are unique)
+export const PLAYERS = [
+  { id: 'Mobsi', name: 'Mobsi', clan: 'KKK' },
+  { id: 'Kim',   name: 'Kim',   clan: 'KKK' },
+  { id: 'Chief', name: 'Chief', clan: 'KKK' },
+  { id: 'Mosel', name: 'Mosel', clan: 'KKK' },
+  { id: 'Nösi',  name: 'Nösi',  clan: 'KKK' },
+  { id: 'Paul',  name: 'Paul',  clan: 'KKK' },
+  { id: 'Alex',  name: 'Alex',  clan: 'KKK' },
+  { id: 'Tobi',  name: 'Tobi',  clan: 'AE'  },
+  { id: 'Rene',  name: 'Rene',  clan: 'AE'  },
+  { id: 'Hoppe', name: 'Hoppe', clan: 'AE'  },
+  { id: 'Jere',  name: 'Jere',  clan: 'AE'  },
+  { id: 'Melle', name: 'Melle', clan: 'AE'  },
+]
+
+export const GAMES = [
+  { name: 'Counter-Strike', icon: '🎯', type: 'shooter' },
+  { name: 'Overwatch',      icon: '🦸', type: 'shooter' },
+  { name: 'Rocket League',  icon: '🚗', type: 'sport'   },
+  { name: 'Mario Kart',     icon: '🏎️', type: 'racing'  },
+  { name: 'Golf It!',       icon: '⛳', type: 'racing'  },
+  { name: 'Gartic Phone',   icon: '🎨', type: 'party'   },
+  { name: 'Pummel Party',   icon: '🎉', type: 'party'   },
+]
+
+export const FORMATS = [
+  { id: '1v1',  label: 'Einzel-Bracket',    desc: 'K.o.-System mit automatischen Freilosen.' },
+  { id: 'ffa',  label: 'Jeder-gegen-jeden', desc: 'Platzierung eintragen — gut für Party-Games.' },
+]
+
+// Default scoring — overridable per-session via Firestore settings
+export const DEFAULT_SCORING = {
+  bracket: { champion: 10, finalist: 6, semifinal: 3, participant: 1 },
+  ffa: [10, 6, 4, 2, 1, 1],   // positions 1–6
+  ffaDefault: 1,                // position 7+
+  matchWinBonus: 0,             // flat bonus per bracket match won
+  gameMultipliers: { shooter: 1, sport: 1, racing: 1, party: 1 },
+}
+
+export const MULTIPLIER_OPTIONS = [0.5, 0.75, 1, 1.25, 1.5, 2]
+
+export function getPlayer(id) {
+  return PLAYERS.find(p => p.id === id) ?? null
+}
+
+export function getGame(name) {
+  return GAMES.find(g => g.name === name) ?? null
+}
+
+export function clanColor(clanTag) {
+  return CLANS[clanTag]?.color ?? '#94a3b8'
+}

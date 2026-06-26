@@ -1,0 +1,146 @@
+import { PLAYERS, GAMES, DEFAULT_SCORING } from '../config'
+
+function bracketPlacements(t, scoring) {
+  const { rounds } = t.bracket
+  const R = rounds.length
+  const out = {}
+
+  for (const p of t.participants) out[p.id] = scoring.bracket.participant
+
+  const finalMatch = rounds[R - 1][0]
+  const champ = finalMatch.winner
+  if (champ) out[champ] = scoring.bracket.champion
+
+  const finalist = champ ? (finalMatch.a === champ ? finalMatch.b : finalMatch.a) : null
+  if (finalist) out[finalist] = scoring.bracket.finalist
+
+  if (R >= 2) {
+    for (const m of rounds[R - 2]) {
+      if (m.winner) {
+        const loser = m.a === m.winner ? m.b : m.a
+        if (loser && (out[loser] ?? 0) < scoring.bracket.semifinal) {
+          out[loser] = scoring.bracket.semifinal
+        }
+      }
+    }
+  }
+  return out
+}
+
+function ffaPlacements(t, scoring) {
+  const out = {}
+  t.ranking.forEach((pid, i) => {
+    out[pid] = scoring.ffa[i] ?? scoring.ffaDefault
+  })
+  return out
+}
+
+function getMultiplier(gameName, scoring) {
+  const game = GAMES.find(g => g.name === gameName)
+  if (!game) return 1
+  return scoring.gameMultipliers?.[game.type] ?? 1
+}
+
+function bracketChampionId(bracket) {
+  if (!bracket?.rounds?.length) return null
+  return bracket.rounds[bracket.rounds.length - 1][0]?.winner ?? null
+}
+
+export function deriveStats(tournaments = [], scoring = DEFAULT_SCORING) {
+  const base = {}
+  PLAYERS.forEach(p => {
+    base[p.id] = {
+      id: p.id, name: p.name, clan: p.clan,
+      played: 0, won: 0, finals: 0, points: 0,
+      matchWins: 0, matchLosses: 0, winRate: 0,
+      perGame: {}, bestGame: null,
+    }
+  })
+
+  const gameKings = {}
+  const done = tournaments.filter(t => t.status === 'done')
+
+  for (const t of done) {
+    const pl         = t.format === 'ffa' ? ffaPlacements(t, scoring) : bracketPlacements(t, scoring)
+    const multiplier = getMultiplier(t.gameName, scoring)
+    const champId    = t.format === 'ffa'
+      ? (t.ranking?.[0] ?? null)
+      : bracketChampionId(t.bracket)
+
+    let finalistId = null
+    if (t.format !== 'ffa' && t.bracket) {
+      const fm = t.bracket.rounds[t.bracket.rounds.length - 1][0]
+      finalistId = fm.winner ? (fm.a === fm.winner ? fm.b : fm.a) : null
+    } else if (t.format === 'ffa') {
+      finalistId = t.ranking?.[1] ?? null
+    }
+
+    for (const part of t.participants) {
+      const s = base[part.id]
+      if (!s) continue
+      s.played++
+      const rawPts = pl[part.id] ?? scoring.bracket.participant
+      s.points += Math.round(rawPts * multiplier)
+      if (part.id === champId) {
+        s.won++
+        s.perGame[t.gameName] = (s.perGame[t.gameName] ?? 0) + 1
+      }
+      if (part.id === champId || part.id === finalistId) s.finals++
+    }
+
+    // Match-level stats
+    if (t.format !== 'ffa' && t.bracket) {
+      t.bracket.rounds.forEach(round => {
+        round.forEach(m => {
+          if (!m.winner || !m.a || !m.b) return // skip byes
+          const loser = m.a === m.winner ? m.b : m.a
+          if (base[m.winner]) {
+            base[m.winner].matchWins++
+            if (scoring.matchWinBonus > 0) base[m.winner].points += scoring.matchWinBonus
+          }
+          if (base[loser]) base[loser].matchLosses++
+        })
+      })
+    }
+
+    if (champId) {
+      gameKings[t.gameName] = gameKings[t.gameName] ?? {}
+      gameKings[t.gameName][champId] = (gameKings[t.gameName][champId] ?? 0) + 1
+    }
+  }
+
+  const players = Object.values(base).map(s => {
+    const total = s.matchWins + s.matchLosses
+    s.winRate = total > 0 ? Math.round((s.matchWins / total) * 100) : 0
+    let bestGame = null, bestWins = -1
+    Object.entries(s.perGame).forEach(([game, wins]) => {
+      if (wins > bestWins) { bestGame = game; bestWins = wins }
+    })
+    s.bestGame = bestGame
+    return s
+  })
+
+  const kings = {}
+  for (const [game, byPlayer] of Object.entries(gameKings)) {
+    let best = null, bestN = 0
+    for (const [pid, n] of Object.entries(byPlayer)) {
+      if (n > bestN) { bestN = n; best = pid }
+    }
+    if (best && base[best]) {
+      kings[game] = { name: base[best].name, clan: base[best].clan, wins: bestN }
+    }
+  }
+
+  return { players, kings }
+}
+
+export function deriveClanScore(players) {
+  return players.reduce(
+    (acc, p) => {
+      if (p.clan === 'KKK') acc.KKK += p.points
+      else if (p.clan === 'AE') acc.AE += p.points
+      return acc
+    },
+    { KKK: 0, AE: 0 },
+  )
+}

@@ -1,0 +1,159 @@
+import { useState } from 'react'
+import { useTournaments } from '../hooks/useFirestore'
+import { getGame, CLANS } from '../config'
+import { getChampion } from '../engine/bracket'
+
+function BracketReadonly({ bracket, participants }) {
+  const partById = Object.fromEntries(participants.map(p => [p.id, p]))
+  const { rounds } = bracket
+  const totalRounds = rounds.length
+
+  const label = (rIdx) => {
+    const rem = totalRounds - rIdx
+    if (rem === 1) return 'Finale'
+    if (rem === 2) return 'HF'
+    if (rem === 3) return 'VF'
+    return `R${rIdx + 1}`
+  }
+
+  return (
+    <div className="flex gap-6 overflow-x-auto pb-2">
+      {rounds.map((round, rIdx) => (
+        <div key={rIdx} className="flex flex-col min-w-fit">
+          <div className={`text-center text-xs font-gaming tracking-widest uppercase mb-3
+            ${rIdx === totalRounds - 1 ? 'text-yellow-500' : 'text-zinc-600'}`}>
+            {label(rIdx)}
+          </div>
+          <div className="flex flex-col" style={{ gap: `${Math.pow(2, rIdx) * 0.5}rem` }}>
+            {round.map((m, mIdx) => {
+              const pa = m.a ? partById[m.a] : null
+              const pb = m.b ? partById[m.b] : null
+              return (
+                <div key={mIdx} className="bg-surface border border-zinc-800 rounded-lg overflow-hidden min-w-[150px]">
+                  {[{ pid: m.a, p: pa }, { pid: m.b, p: pb }].map(({ pid, p }, si) => {
+                    const isWinner = m.winner === pid
+                    const clan = p ? CLANS[p.clan] : null
+                    return (
+                      <div key={si}>
+                        {si === 1 && <div className="border-t border-zinc-800" />}
+                        <div className={`px-3 py-2 flex items-center gap-2 text-sm
+                          ${isWinner ? 'bg-white/8' : ''}
+                          ${m.winner && !isWinner && pid ? 'opacity-40' : ''}
+                        `}>
+                          {clan && <span className="w-1.5 h-1.5 rounded-sm shrink-0" style={{ background: clan.color }} />}
+                          <span className={`font-semibold truncate ${pid ? 'text-zinc-200' : 'text-zinc-700'}`}>
+                            {p?.name ?? (pid ? pid : '—')}
+                          </span>
+                          {isWinner && <span className="ml-auto text-yellow-400 text-xs">👑</span>}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export default function HistoryPage() {
+  const { tournaments, loading, deleteTournament } = useTournaments()
+  const [open, setOpen]         = useState(null)
+  const [confirm, setConfirm]   = useState(null)
+
+  const done = tournaments.filter(t => t.status === 'done')
+
+  if (loading) return <div className="text-zinc-600 text-sm">Verbinde mit Firebase…</div>
+
+  return (
+    <div className="space-y-6">
+      <h1 className="font-gaming text-2xl font-black text-white tracking-widest">VERLAUF</h1>
+
+      {done.length === 0 ? (
+        <div className="text-zinc-600 text-sm">Noch keine abgeschlossenen Turniere.</div>
+      ) : (
+        <div className="space-y-2">
+          {done.map(t => {
+            const game    = getGame(t.gameName)
+            const champId = t.format === 'ffa' ? t.ranking?.[0] : getChampion(t.bracket)
+            const champ   = t.participants.find(p => p.id === champId)
+            const clan    = champ ? CLANS[champ.clan] : null
+            const isOpen  = open === t.id
+
+            return (
+              <div key={t.id} className="bg-card border border-border rounded-xl overflow-hidden">
+                <div
+                  className="flex items-center gap-4 px-5 py-4 cursor-pointer hover:bg-white/2 transition-colors"
+                  onClick={() => setOpen(isOpen ? null : t.id)}
+                >
+                  <span className="text-xl">{game?.icon ?? '🎮'}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-white">{t.gameName}</div>
+                    <div className="text-xs text-zinc-600 mt-0.5">
+                      {t.format === 'ffa' ? 'FFA' : 'Bracket'} · {t.participants.length} Spieler
+                    </div>
+                  </div>
+                  {champ && (
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-yellow-400">👑</span>
+                      <span className="font-semibold text-white">{champ.name}</span>
+                      {clan && <span className="text-xs font-gaming" style={{ color: clan.color }}>[{champ.clan}]</span>}
+                    </div>
+                  )}
+                  <span className="text-zinc-600 text-xs ml-2">{isOpen ? '▲' : '▼'}</span>
+                </div>
+
+                {isOpen && (
+                  <div className="border-t border-border px-5 py-4 space-y-4 bg-bg">
+                    {t.format === 'ffa' ? (
+                      <div className="space-y-2">
+                        {t.ranking.map((pid, i) => {
+                          const p = t.participants.find(x => x.id === pid)
+                          const c = p ? CLANS[p.clan] : null
+                          return (
+                            <div key={pid} className="flex items-center gap-3 text-sm">
+                              <span className="font-gaming text-zinc-500 w-5 text-right">{i + 1}.</span>
+                              {c && <span className="w-2 h-2 rounded-sm" style={{ background: c.color }} />}
+                              <span className="font-semibold text-white">{p?.name ?? pid}</span>
+                              {c && <span className="text-xs font-gaming" style={{ color: c.color }}>[{p.clan}]</span>}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    ) : t.bracket ? (
+                      <BracketReadonly bracket={t.bracket} participants={t.participants} />
+                    ) : null}
+
+                    <div className="flex justify-end">
+                      {confirm === t.id ? (
+                        <div className="flex items-center gap-3">
+                          <span className="text-xs text-zinc-500">Wirklich löschen?</span>
+                          <button onClick={() => { deleteTournament(t.id); setConfirm(null) }}
+                            className="px-3 py-1.5 text-xs font-gaming tracking-wider border border-red-500/40 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors">
+                            LÖSCHEN
+                          </button>
+                          <button onClick={() => setConfirm(null)}
+                            className="px-3 py-1.5 text-xs font-gaming tracking-wider border border-border text-zinc-500 hover:text-zinc-300 rounded-lg transition-colors">
+                            ABBRECHEN
+                          </button>
+                        </div>
+                      ) : (
+                        <button onClick={e => { e.stopPropagation(); setConfirm(t.id) }}
+                          className="text-xs text-zinc-600 hover:text-red-400 transition-colors font-gaming tracking-wider">
+                          ✕ Löschen
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
