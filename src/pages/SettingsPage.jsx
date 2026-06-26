@@ -131,16 +131,16 @@ export default function SettingsPage() {
       <Section title="Bracket-Punkte">
         <p className="text-zinc-600 text-xs">Punkte je Abschneiden in K.o.-Turnieren.</p>
         <div className="grid grid-cols-1 gap-4">
-          <Row label="Champion" desc="Gewinnt das Finale">
+          <Row label="Champion" desc="Gewinnt das Finale [#1]">
             <Stepper value={local.bracket.champion} onChange={v => setBracket('champion', v)} min={0} max={100} />
           </Row>
-          <Row label="Finalist" desc="Verliert das Finale">
+          <Row label="Finalist" desc="Verliert das Finale [#2]">
             <Stepper value={local.bracket.finalist} onChange={v => setBracket('finalist', v)} min={0} max={100} />
           </Row>
-          <Row label="Halbfinale" desc="Verliert im Halbfinale">
+          <Row label="Halbfinale" desc="Verliert im Halbfinale [#3]">
             <Stepper value={local.bracket.semifinal} onChange={v => setBracket('semifinal', v)} min={0} max={100} />
           </Row>
-          <Row label="Teilnahme" desc="Alle anderen Teilnehmer">
+          <Row label="Teilnahme" desc="Alle anderen Teilnehmer [#4+]">
             <Stepper value={local.bracket.participant} onChange={v => setBracket('participant', v)} min={0} max={50} />
           </Row>
         </div>
@@ -148,7 +148,7 @@ export default function SettingsPage() {
 
       {/* FFA Points */}
       <Section title="FFA-Punkte (Jeder-gegen-jeden)">
-        <p className="text-zinc-600 text-xs">Punkte je Platzierung für Party-Game-Formate.</p>
+        <p className="text-zinc-600 text-xs">Punkte je Platzierung für Free-For-All Spieleformate.</p>
         <div className="grid grid-cols-1 gap-4">
           {local.ffa.map((pts, i) => (
             <Row key={i} label={`Platz ${i + 1}`}>
@@ -165,7 +165,7 @@ export default function SettingsPage() {
       <Section title="Boni">
         <Row
           label="Match-Sieg-Bonus"
-          desc="Zusätzliche Punkte pro gewonnenem Match im Bracket (belohnt Grinding)"
+          desc="Zusätzliche Punkte pro gewonnenem Match im Bracket"
         >
           <Stepper value={local.matchWinBonus} onChange={setMatchWinBonus} min={0} max={20} />
         </Row>

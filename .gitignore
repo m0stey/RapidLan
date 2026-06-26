@@ -3,12 +3,9 @@ dist
 .env
 .env.local
 .firebase
-.claude
-
-# Firebase Admin SDK key — NIEMALS committen
-rapidlan-firebase-adminsdk-fbsvc-4a6d2d33e8.json
 *.json.key
-
-# Planungsdokumente (bleiben lokal)
-START_HIER.md
-UEBERSICHT.md
+rapidlan-firebase-adminsdk-fbsvc-4a6d2d33e8.json
+/.claude
+*.node_modules
+*.log
+*.md
