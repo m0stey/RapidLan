@@ -2,20 +2,13 @@ import { initializeApp } from 'firebase/app'
 import { getFirestore } from 'firebase/firestore'
 
 const firebaseConfig = {
-
-  apiKey: "AIzaSyCTeq9txe3qXsv64L_pC_Ujvdb3yiNjKD0",
-
-  authDomain: "rapidlan.firebaseapp.com",
-
-  projectId: "rapidlan",
-
-  storageBucket: "rapidlan.firebasestorage.app",
-
-  messagingSenderId: "473432837161",
-
-  appId: "1:473432837161:web:b84fffb8b5e29d578ca038"
-
-};
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+}
 
 const app = initializeApp(firebaseConfig)
 export const db = getFirestore(app)
