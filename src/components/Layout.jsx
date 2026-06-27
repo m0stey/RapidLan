@@ -5,6 +5,7 @@ import {
   PanelLeftClose, PanelLeftOpen, Tv, Coins,
 } from 'lucide-react'
 import { useScoring } from '../contexts/SettingsContext'
+import { useGames } from '../contexts/GamesContext'
 import { useTournaments } from '../hooks/useFirestore'
 import { deriveStats, deriveClanScore } from '../engine/stats'
 
@@ -82,7 +83,8 @@ function AppSidebar({ collapsed }) {
 function ClanWarHeader({ collapsed, onToggle }) {
   const { tournaments } = useTournaments()
   const { scoring } = useScoring()
-  const { players } = deriveStats(tournaments, scoring)
+  const { games } = useGames()
+  const { players } = deriveStats(tournaments, scoring, games)
   const clanScore = deriveClanScore(players)
   const kkkScore = clanScore.KKK ?? 0
   const aeScore  = clanScore.AE  ?? 0

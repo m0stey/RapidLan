@@ -15,15 +15,26 @@ function StatBox({ label, value, accent }) {
 }
 
 function tournamentResult(t, id) {
-  const isChamp = t.format === 'ffa' ? t.ranking?.[0] === id : t.champion === id
+  if (t.format === 'ffa') {
+    if (t.ranking?.[0] === id) return 'win'
+    if (t.ranking?.[1] === id) return 'final'
+    return 'loss'
+  }
+  // Bracket / team formats — champion may be a team id
+  const champId = t.champion
+  const champPart = t.participants?.find(p => p.id === champId)
+  const isChamp = champId === id || (champPart?.memberIds ?? []).includes(id)
   if (isChamp) return 'win'
-  const isFinal = t.format === 'ffa'
-    ? t.ranking?.[1] === id
-    : (() => {
-      const fm = t.bracket?.rounds?.[t.bracket.rounds.length - 1]?.[0]
-      return fm && (fm.a === id || fm.b === id) && fm.winner !== id
-    })()
-  return isFinal ? 'final' : 'loss'
+  const fm = t.bracket?.rounds?.[t.bracket.rounds.length - 1]?.[0]
+  if (fm) {
+    const finalistTeamId = fm.winner ? (fm.a === fm.winner ? fm.b : fm.a) : null
+    if (finalistTeamId) {
+      const finalistPart = t.participants?.find(p => p.id === finalistTeamId)
+      const isFinal = finalistTeamId === id || (finalistPart?.memberIds ?? []).includes(id)
+      if (isFinal) return 'final'
+    }
+  }
+  return 'loss'
 }
 
 function FormDot({ result }) {
@@ -52,18 +63,19 @@ export default function PlayerProfilePage() {
   const stats = players.find(p => p.id === id)
 
   const myTournaments = tournaments
-    .filter(t => t.status === 'done' && t.participants.some(p => p.id === id))
+    .filter(t => t.status === 'done' && t.participants.some(p =>
+      p.id === id || (p.memberIds ?? []).includes(id)
+    ))
     .slice(0, 20)
 
   const formLast5 = myTournaments.slice(0, 5).map(t => tournamentResult(t, id))
 
   const gameWins = games.map(g => ({
     ...g,
-    wins: myTournaments.filter(t =>
-      t.gameName === g.name && (
-        t.format === 'ffa' ? t.ranking?.[0] === id : t.champion === id
-      )
-    ).length,
+    wins: myTournaments.filter(t => {
+      if (t.gameName !== g.name) return false
+      return tournamentResult(t, id) === 'win'
+    }).length,
     played: myTournaments.filter(t => t.gameName === g.name).length,
   })).filter(g => g.played > 0)
 

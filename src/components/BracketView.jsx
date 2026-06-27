@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import MatchCard from './MatchCard'
 import Confetti from './Confetti'
 import { roundLabel, getChampion } from '../engine/bracket'
@@ -11,11 +11,12 @@ export default function BracketView({ tournament, onToggle, onFinish, nemesisPai
   const partById = Object.fromEntries(participants.map(p => [p.id, p]))
 
   const [showConfetti, setShowConfetti] = useState(false)
-  const prevChampRef = useState(champion)[0]
+  const prevChampRef = useRef(null)
 
   useEffect(() => {
-    if (champion && champion !== prevChampRef) {
+    if (champion && champion !== prevChampRef.current) {
       setShowConfetti(true)
+      prevChampRef.current = champion
       const t = setTimeout(() => setShowConfetti(false), 3500)
       return () => clearTimeout(t)
     }

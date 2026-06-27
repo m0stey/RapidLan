@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { setDoc, doc } from 'firebase/firestore'
+import { db } from '../firebase'
 import { useTournaments } from '../hooks/useFirestore'
 import { useCoins } from '../hooks/useCoins'
 import { PLAYERS, CLANS } from '../config'

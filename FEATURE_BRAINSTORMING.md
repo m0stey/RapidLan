@@ -73,7 +73,6 @@ Vorsichtig rantasten — witzig, aber nicht verletzend.
 - [x] **Live-Chat / Trash-Talk-Shoutbox** — Anonymes, kleines Chat-Modul unter dem Turnierbaum für schnellen Flame. ✅ **Erledigt** — 💬 Echtzeit-Chat unter jedem Turnierbaum mit Voreinstellungen (gg, Bot, Salt, Rematch, CARRY)
 - [x] **Velen-Coins Wettsystem** — Jeder startet mit 100 Coins, kann vor Matches auf KKK oder AE setzen. ✅ **Erledigt** — 💰 Vollständiges Wett-System: Leaderboard, Wetten auf Clan oder Spieler, automatische Abrechnung, Admin-Reset; Route `/coins`
 - [x] **Wheel of Punishment** — Digitales Glücksrad auf dem Beamer für Verlierer. ✅ **Erledigt** — ⚡ Strafenrad auf der Spieler-Seite, würfelt eine zufällige Strafe für den Turnierverlierer aus 12 lustigen Optionen
-- [ ] **Clan-Verräter-Modus** — Geheimes Feature: temporär Punkte für den feindlichen Clan sammeln.
 - [x] **Koffein- & Promille-Tracker** — Ein Tap pro Energy-Drink oder Bier. ✅ **Erledigt** — ☕/🍺 Counter pro Spieler auf der Spieler-Seite, Firestore-synchronisiert, Reset pro Spieler oder alle
 - [x] **Putz-Roulette** — Nach der LAN lost die App aus, wer den Müll rausbringt. ✅ **Erledigt** — 🧹 animiertes Roulette auf der Spieler-Seite, scrollt durch alle Namen und stoppt dramatisch
 
