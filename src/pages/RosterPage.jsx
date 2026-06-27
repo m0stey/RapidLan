@@ -47,10 +47,10 @@ function AddGameForm({ onAdd, existingNames }) {
             {icon}
           </button>
           {open && (
-            <div className="absolute left-0 top-full mt-1 z-10 grid grid-cols-5 gap-1 bg-zinc-900 border border-border rounded-xl p-2 shadow-xl">
+            <div className="absolute left-0 top-full mt-2 z-10 grid grid-cols-5 gap-2 bg-zinc-900 border border-border rounded-xl p-3 shadow-xl">
               {EMOJI_OPTIONS.map(e => (
                 <button key={e} type="button" onClick={() => { setIcon(e); setOpen(false) }}
-                  className="w-8 h-8 text-xl hover:bg-zinc-700 rounded-lg flex items-center justify-center transition-colors">
+                  className="w-10 h-10 text-2xl hover:bg-zinc-700 rounded-lg flex items-center justify-center transition-colors">
                   {e}
                 </button>
               ))}
@@ -72,11 +72,12 @@ function AddGameForm({ onAdd, existingNames }) {
       <div className="flex gap-2">
         {GAME_TYPES.map(t => (
           <button key={t} type="button" onClick={() => setType(t)}
-            className={`flex-1 py-2 rounded-lg border text-xs font-gaming tracking-wide transition-colors
+            className={`flex-1 py-2.5 rounded-lg border text-xs font-gaming tracking-wide transition-colors flex flex-col items-center gap-0.5
               ${type === t
                 ? 'border-sky-400 bg-sky-400/10 text-sky-300'
                 : 'border-border bg-surface text-zinc-500 hover:border-zinc-500 hover:text-zinc-300'}`}>
-            {TYPE_ICONS[t]} {TYPE_LABELS[t]}
+            <span className="text-base">{TYPE_ICONS[t]}</span>
+            <span>{TYPE_LABELS[t]}</span>
           </button>
         ))}
       </div>
