@@ -12,6 +12,7 @@ export default function CoinsPage() {
   const [adminPlayer, setAdminPlayer] = useState(PLAYERS[0].id)
   const [adminAmount, setAdminAmount] = useState(10)
   const [adminMsg, setAdminMsg]       = useState(null)
+  const [settling, setSettling]       = useState(null)
 
   const sorted = [...PLAYERS].sort((a, b) => getBalance(b.id) - getBalance(a.id))
   const topId  = sorted[0]?.id
@@ -119,10 +120,15 @@ export default function CoinsPage() {
               <div key={t.id} className="flex items-center justify-between bg-surface border border-yellow-500/30 rounded-lg px-4 py-3">
                 <span className="text-sm text-white">{t.gameName}</span>
                 <button
-                  onClick={() => settleBets(t)}
-                  className="px-4 py-1.5 bg-yellow-500/20 border border-yellow-500/40 hover:bg-yellow-500/30 text-yellow-400 font-gaming text-xs tracking-widest rounded transition-colors"
+                  disabled={settling === t.id}
+                  onClick={async () => {
+                    if (settling) return
+                    setSettling(t.id)
+                    try { await settleBets(t) } finally { setSettling(null) }
+                  }}
+                  className="px-4 py-1.5 bg-yellow-500/20 border border-yellow-500/40 hover:bg-yellow-500/30 disabled:opacity-40 text-yellow-400 font-gaming text-xs tracking-widest rounded transition-colors"
                 >
-                  Wetten abrechnen
+                  {settling === t.id ? 'Wird abgerechnet…' : 'Wetten abrechnen'}
                 </button>
               </div>
             ))}

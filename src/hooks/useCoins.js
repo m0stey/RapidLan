@@ -1,7 +1,7 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import {
   collection, onSnapshot, addDoc, updateDoc, setDoc,
-  doc, serverTimestamp, query, increment,
+  doc, serverTimestamp, query, increment, where,
 } from 'firebase/firestore'
 import { db } from '../firebase'
 import { PLAYERS } from '../config'
@@ -11,6 +11,7 @@ const DEFAULT_BALANCE = 100
 export function useCoins() {
   const [balances, setBalances] = useState({})
   const [bets, setBets]         = useState([])
+  const inFlight                = useRef(new Set())
 
   useEffect(() => {
     const unsub = onSnapshot(doc(db, 'settings', 'coins'), snap => {
@@ -20,7 +21,8 @@ export function useCoins() {
   }, [])
 
   useEffect(() => {
-    const unsub = onSnapshot(query(collection(db, 'bets')), snap => {
+    const q = query(collection(db, 'bets'), where('status', '==', 'open'))
+    const unsub = onSnapshot(q, snap => {
       setBets(snap.docs.map(d => ({ id: d.id, ...d.data() })))
     })
     return unsub
@@ -35,19 +37,26 @@ export function useCoins() {
   }, [bets])
 
   const placeBet = useCallback(async (playerId, tournamentId, side, amount) => {
-    const balance = balances[playerId] ?? DEFAULT_BALANCE
-    if (balance < amount) throw new Error('Nicht genug Velen-Coins.')
-    const existing = bets.find(b => b.playerId === playerId && b.tournamentId === tournamentId && b.status === 'open')
-    if (existing) throw new Error('Du hast für dieses Turnier bereits gewettet.')
-    await addDoc(collection(db, 'bets'), {
-      playerId,
-      tournamentId,
-      side,
-      amount,
-      status: 'open',
-      createdAt: serverTimestamp(),
-    })
-    await setDoc(doc(db, 'settings', 'coins'), { [playerId]: increment(-amount) }, { merge: true })
+    const key = `${playerId}:${tournamentId}`
+    if (inFlight.current.has(key)) throw new Error('Wette wird bereits platziert.')
+    inFlight.current.add(key)
+    try {
+      const balance = balances[playerId] ?? DEFAULT_BALANCE
+      if (balance < amount) throw new Error('Nicht genug Velen-Coins.')
+      const existing = bets.find(b => b.playerId === playerId && b.tournamentId === tournamentId && b.status === 'open')
+      if (existing) throw new Error('Du hast für dieses Turnier bereits gewettet.')
+      await addDoc(collection(db, 'bets'), {
+        playerId,
+        tournamentId,
+        side,
+        amount,
+        status: 'open',
+        createdAt: serverTimestamp(),
+      })
+      await setDoc(doc(db, 'settings', 'coins'), { [playerId]: increment(-amount) }, { merge: true })
+    } finally {
+      inFlight.current.delete(key)
+    }
   }, [balances, bets])
 
   const settleBets = useCallback(async (tournament) => {
@@ -61,7 +70,11 @@ export function useCoins() {
     if (!winnerId) return
 
     const winnerPlayer = PLAYERS.find(p => p.id === winnerId)
-    const winnerClan   = winnerPlayer?.clan ?? null
+    let winnerClan = winnerPlayer?.clan ?? null
+    if (!winnerClan) {
+      const winnerParticipant = tournament.participants?.find(p => p.id === winnerId)
+      winnerClan = winnerParticipant?.clan ?? null
+    }
 
     for (const bet of openBets) {
       const won = bet.side === winnerId || (winnerClan && bet.side === winnerClan)
@@ -73,9 +86,8 @@ export function useCoins() {
   }, [bets])
 
   const giveCoinsTo = useCallback(async (playerId, amount) => {
-    const current = balances[playerId] ?? DEFAULT_BALANCE
-    await setDoc(doc(db, 'settings', 'coins'), { [playerId]: current + amount }, { merge: true })
-  }, [balances])
+    await setDoc(doc(db, 'settings', 'coins'), { [playerId]: increment(amount) }, { merge: true })
+  }, [])
 
   return { balances, bets, placeBet, settleBets, getBalance, getPlayerBet, giveCoinsTo }
 }

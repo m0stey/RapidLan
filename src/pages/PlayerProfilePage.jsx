@@ -27,7 +27,10 @@ function tournamentResult(t, id) {
   if (isChamp) return 'win'
   const fm = t.bracket?.rounds?.[t.bracket.rounds.length - 1]?.[0]
   if (fm) {
-    const finalistTeamId = fm.winner ? (fm.a === fm.winner ? fm.b : fm.a) : null
+    const finalistTeamId = champId === fm.a ? fm.b
+                         : champId === fm.b ? fm.a
+                         : fm.winner ? (fm.a === fm.winner ? fm.b : fm.a)
+                         : null
     if (finalistTeamId) {
       const finalistPart = t.participants?.find(p => p.id === finalistTeamId)
       const isFinal = finalistTeamId === id || (finalistPart?.memberIds ?? []).includes(id)

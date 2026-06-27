@@ -3,11 +3,11 @@ import { PLAYERS, CLANS } from '../config'
 import { useMvpVoting } from '../hooks/useMvpVoting'
 
 export default function MvpVoting({ tournament }) {
-  if (tournament.status !== 'done') return null
-
   const { votes, castVote, myVote } = useMvpVoting(tournament.id)
   const [voter, setVoter]           = useState(PLAYERS[0].id)
   const [open, setOpen]             = useState(false)
+
+  if (tournament.status !== 'done') return null
 
   const voterPlayer    = PLAYERS.find(p => p.id === voter)
   const voterClan      = voterPlayer?.clan ?? null

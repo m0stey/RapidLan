@@ -223,7 +223,7 @@ export function deriveSleepDeficit(tournaments = [], players = []) {
   const latest = {}
 
   for (const t of done) {
-    const ts = t.completedAt ?? t.date
+    const ts = t.completedAt
     if (!ts?.toDate) continue
     const d = ts.toDate()
     const hour = d.getHours()

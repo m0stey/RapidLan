@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
-import { collection, onSnapshot, addDoc, query, orderBy, limit, serverTimestamp } from 'firebase/firestore'
+import { collection, onSnapshot, addDoc, query, orderBy, limitToLast, serverTimestamp } from 'firebase/firestore'
 import { db } from '../firebase'
 
 export function useChat(tournamentId) {
@@ -10,7 +10,7 @@ export function useChat(tournamentId) {
     const q = query(
       collection(db, 'chats', tournamentId, 'messages'),
       orderBy('timestamp', 'asc'),
-      limit(40),
+      limitToLast(40),
     )
     const unsub = onSnapshot(q, snap => {
       setMessages(snap.docs.map(d => ({ id: d.id, ...d.data() })))

@@ -47,10 +47,10 @@ function AddGameForm({ onAdd, existingNames }) {
             {icon}
           </button>
           {open && (
-            <div className="absolute left-0 top-full mt-2 z-10 grid grid-cols-5 gap-2 bg-zinc-900 border border-border rounded-xl p-3 shadow-xl">
+            <div className="absolute left-0 top-full mt-2 z-10 w-max grid grid-cols-5 gap-3 bg-zinc-900 border border-border rounded-xl p-3 shadow-xl">
               {EMOJI_OPTIONS.map(e => (
                 <button key={e} type="button" onClick={() => { setIcon(e); setOpen(false) }}
-                  className="w-10 h-10 text-2xl hover:bg-zinc-700 rounded-lg flex items-center justify-center transition-colors">
+                  className="w-11 h-11 text-2xl hover:bg-zinc-700 rounded-lg flex items-center justify-center transition-colors">
                   {e}
                 </button>
               ))}

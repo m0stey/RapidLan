@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Outlet, NavLink, Link } from 'react-router-dom'
 import {
   LayoutDashboard, Trophy, Users, History, Shield, Settings,
@@ -84,7 +84,7 @@ function ClanWarHeader({ collapsed, onToggle }) {
   const { tournaments } = useTournaments()
   const { scoring } = useScoring()
   const { games } = useGames()
-  const { players } = deriveStats(tournaments, scoring, games)
+  const { players } = useMemo(() => deriveStats(tournaments, scoring, games), [tournaments, scoring, games])
   const clanScore = deriveClanScore(players)
   const kkkScore = clanScore.KKK ?? 0
   const aeScore  = clanScore.AE  ?? 0
