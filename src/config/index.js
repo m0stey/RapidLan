@@ -32,7 +32,19 @@ export const GAMES = [
 export const FORMATS = [
   { id: '1v1',  label: 'Einzel-Bracket',    desc: 'K.o.-System mit automatischen Freilosen.' },
   { id: 'ffa',  label: 'Jeder-gegen-jeden', desc: 'Platzierung eintragen — gut für Party-Games.' },
+  { id: '2v2',  label: '2v2 Team-Bracket',  desc: 'Teams mit je 2 Spielern im K.o.-System.', teamSize: 2 },
+  { id: '3v3',  label: '3v3 Team-Bracket',  desc: 'Teams mit je 3 Spielern im K.o.-System.', teamSize: 3 },
+  { id: '5v5',  label: '5v5 Team-Bracket',  desc: 'Teams mit je 5 Spielern im K.o.-System.', teamSize: 5 },
+  { id: '6v6',  label: '6v6 Team-Bracket',  desc: 'Teams mit je 6 Spielern im K.o.-System.', teamSize: 6 },
 ]
+
+export function isTeamFormat(formatId) {
+  return FORMATS.find(f => f.id === formatId)?.teamSize != null
+}
+
+export function getTeamSize(formatId) {
+  return FORMATS.find(f => f.id === formatId)?.teamSize ?? null
+}
 
 // Default scoring — overridable per-session via Firestore settings
 export const DEFAULT_SCORING = {

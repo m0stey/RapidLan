@@ -73,6 +73,14 @@ export function deriveStats(tournaments = [], scoring = DEFAULT_SCORING, games =
   const done = tournaments.filter(t => t.status === 'done')
 
   for (const t of done) {
+    // Team tournaments: participants have memberIds; expand team IDs to player IDs
+    const isTeam = t.participants?.some(p => p.memberIds != null)
+    const teamMembersMap = isTeam
+      ? Object.fromEntries(t.participants.map(p => [p.id, p.memberIds ?? []]))
+      : null
+
+    const expandParticipant = (id) => isTeam ? (teamMembersMap[id] ?? []) : [id]
+
     const pl         = t.format === 'ffa' ? ffaPlacements(t, scoring) : bracketPlacements(t, scoring)
     const multiplier = getMultiplier(t.gameName, scoring, games)
     const champId    = t.format === 'ffa'
@@ -87,38 +95,55 @@ export function deriveStats(tournaments = [], scoring = DEFAULT_SCORING, games =
       finalistId = t.ranking?.[1] ?? null
     }
 
+    // Award points to each participant (or each team member for team tournaments)
     for (const part of t.participants) {
-      const s = base[part.id]
-      if (!s) continue
-      s.played++
       const rawPts = pl[part.id] ?? scoring.bracket.participant
-      s.points += Math.round(rawPts * multiplier)
-      if (part.id === champId) {
-        s.won++
-        s.perGame[t.gameName] = (s.perGame[t.gameName] ?? 0) + 1
+      const isChamp = part.id === champId
+      const isFinal = part.id === champId || part.id === finalistId
+
+      for (const pid of expandParticipant(part.id)) {
+        const s = base[pid]
+        if (!s) continue
+        s.played++
+        s.points += Math.round(rawPts * multiplier)
+        if (isChamp) {
+          s.won++
+          s.perGame[t.gameName] = (s.perGame[t.gameName] ?? 0) + 1
+        }
+        if (isFinal) s.finals++
       }
-      if (part.id === champId || part.id === finalistId) s.finals++
     }
 
-    // Match-level stats + H2H tracking
+    // Match-level stats (team tournaments: expand winner/loser team to members; skip H2H for teams)
     if (t.format !== 'ffa' && t.bracket) {
       t.bracket.rounds.forEach(round => {
         round.forEach(m => {
           if (!m.winner || !m.a || !m.b) return // skip byes
-          const loser = m.a === m.winner ? m.b : m.a
-          if (base[m.winner]) {
-            base[m.winner].matchWins++
-            if (scoring.matchWinBonus > 0) base[m.winner].points += scoring.matchWinBonus
+          const loserTeam = m.a === m.winner ? m.b : m.a
+          const winnerPids = expandParticipant(m.winner)
+          const loserPids  = expandParticipant(loserTeam)
+
+          for (const pid of winnerPids) {
+            if (base[pid]) {
+              base[pid].matchWins++
+              if (scoring.matchWinBonus > 0) base[pid].points += scoring.matchWinBonus
+            }
           }
-          if (base[loser]) base[loser].matchLosses++
-          recordH2H(m.winner, loser)
+          for (const pid of loserPids) {
+            if (base[pid]) base[pid].matchLosses++
+          }
+
+          if (!isTeam) recordH2H(m.winner, loserTeam)
         })
       })
     }
 
+    // Game kings: for team tournaments, credit all winning team members
     if (champId) {
       gameKings[t.gameName] = gameKings[t.gameName] ?? {}
-      gameKings[t.gameName][champId] = (gameKings[t.gameName][champId] ?? 0) + 1
+      for (const pid of expandParticipant(champId)) {
+        gameKings[t.gameName][pid] = (gameKings[t.gameName][pid] ?? 0) + 1
+      }
     }
   }
 
@@ -243,13 +268,19 @@ export function deriveElo(tournaments = []) {
 
 // Current tournament win streak (consecutive wins from most recent, tournaments newest-first)
 export function deriveRampage(playerId, tournaments = []) {
-  const participated = tournaments.filter(
-    t => t.status === 'done' && t.participants?.some(p => p.id === playerId),
-  )
+  const participated = tournaments.filter(t => {
+    if (t.status !== 'done') return false
+    return t.participants?.some(p =>
+      p.id === playerId || (p.memberIds ?? []).includes(playerId)
+    )
+  })
   let streak = 0
   for (const t of participated) {
-    const champId = t.format === 'ffa' ? t.ranking?.[0] : t.champion
-    if (champId === playerId) streak++
+    const champTeamOrPlayer = t.format === 'ffa' ? t.ranking?.[0] : t.champion
+    const champPart = t.participants?.find(p => p.id === champTeamOrPlayer)
+    const playerWon = champTeamOrPlayer === playerId ||
+      (champPart?.memberIds ?? []).includes(playerId)
+    if (playerWon) streak++
     else break
   }
   return streak

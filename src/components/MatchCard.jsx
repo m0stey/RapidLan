@@ -1,13 +1,23 @@
 import { getPlayer, CLANS } from '../config'
 
-function Slot({ pid, isWinner, isBye, canClick, onClick }) {
+function Slot({ pid, isWinner, isBye, canClick, onClick, partById }) {
   if (isBye) {
     return <div className="px-4 py-2.5 text-zinc-700 text-sm italic select-none">— Freilos —</div>
   }
 
-  const player = pid ? getPlayer(pid) : null
+  const part   = pid ? (partById?.[pid] ?? null) : null
+  const isTeam = part?.memberIds != null
+  const player = (!isTeam && pid) ? getPlayer(pid) : null
   const clan   = player ? CLANS[player.clan] : null
-  const done   = isWinner !== undefined // match has a result
+  const done   = isWinner !== undefined
+
+  const displayName = isTeam
+    ? (part.name ?? pid)
+    : (player?.name ?? (pid ?? 'TBD'))
+
+  const memberLine = isTeam && part.memberIds?.length > 0
+    ? part.memberIds.map(id => getPlayer(id)?.name ?? id).join(', ')
+    : null
 
   return (
     <button
@@ -21,9 +31,14 @@ function Slot({ pid, isWinner, isBye, canClick, onClick }) {
     >
       <div className="flex items-center gap-2 min-w-0">
         {clan && <span className="w-1.5 h-1.5 rounded-sm shrink-0" style={{ background: clan.color }} />}
-        <span className={`font-semibold text-sm truncate ${pid ? 'text-zinc-100' : 'text-zinc-600'}`}>
-          {player?.name ?? (pid ?? 'TBD')}
-        </span>
+        <div className="min-w-0">
+          <div className={`font-semibold text-sm truncate ${pid ? 'text-zinc-100' : 'text-zinc-600'}`}>
+            {displayName}
+          </div>
+          {memberLine && (
+            <div className="text-xs text-zinc-500 truncate">{memberLine}</div>
+          )}
+        </div>
       </div>
       <div className="flex items-center gap-2 shrink-0">
         {isWinner && <span className="text-yellow-400 text-xs">👑</span>}
@@ -33,7 +48,7 @@ function Slot({ pid, isWinner, isBye, canClick, onClick }) {
   )
 }
 
-export default function MatchCard({ match, roundIdx, matchIdx, onToggle, isEditable }) {
+export default function MatchCard({ match, roundIdx, matchIdx, onToggle, isEditable, partById }) {
   const { a, b, winner } = match
   const isDone  = !!winner
   const canEdit = isEditable && !!a && !!b
@@ -48,6 +63,7 @@ export default function MatchCard({ match, roundIdx, matchIdx, onToggle, isEdita
         isBye={a === null && b !== null}
         canClick={canEdit}
         onClick={() => canEdit && onToggle(roundIdx, matchIdx, a)}
+        partById={partById}
       />
       <div className="border-t border-border/50" />
       <Slot
@@ -56,6 +72,7 @@ export default function MatchCard({ match, roundIdx, matchIdx, onToggle, isEdita
         isBye={b === null && a !== null}
         canClick={canEdit}
         onClick={() => canEdit && onToggle(roundIdx, matchIdx, b)}
+        partById={partById}
       />
     </div>
   )

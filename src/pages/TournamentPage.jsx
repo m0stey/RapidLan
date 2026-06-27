@@ -1,31 +1,145 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useTournaments } from '../hooks/useFirestore'
 import BracketView from '../components/BracketView'
 import FFAEditor from '../components/FFAEditor'
-import { PLAYERS, FORMATS, CLANS } from '../config'
+import { PLAYERS, FORMATS, CLANS, isTeamFormat, getTeamSize } from '../config'
 import { useGames } from '../contexts/GamesContext'
 import { getChampion } from '../engine/bracket'
+
+// ── Team builder ─────────────────────────────────────────────────────────────
+
+function shuffle(arr) {
+  const a = [...arr]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
+function buildTeams(playerIds, size) {
+  const numTeams = Math.floor(playerIds.length / size)
+  if (numTeams < 2) return []
+  return Array.from({ length: numTeams }, (_, i) =>
+    playerIds.slice(i * size, (i + 1) * size)
+  )
+}
+
+function TeamBuilder({ selected, teamSize, teams, onChange }) {
+  function cyclePlayer(pid) {
+    const fromIdx = teams.findIndex(t => t.includes(pid))
+    if (fromIdx === -1) return
+    const toIdx = (fromIdx + 1) % teams.length
+    const next = teams.map((t, i) => {
+      if (i === fromIdx) return t.filter(p => p !== pid)
+      if (i === toIdx)   return [...t, pid]
+      return t
+    })
+    onChange(next)
+  }
+
+  const remainder = selected.length % teamSize
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <label className="text-xs font-gaming text-zinc-500 uppercase tracking-widest">
+          Team-Zuteilung ({teams.length} Teams)
+        </label>
+        <button
+          type="button"
+          onClick={() => onChange(buildTeams(shuffle(selected), teamSize))}
+          className="text-xs text-zinc-500 hover:text-zinc-200 transition-colors px-2 py-1 border border-border rounded"
+        >
+          Zufällig mischen
+        </button>
+      </div>
+
+      {remainder > 0 && (
+        <div className="text-xs text-amber-400/80 bg-amber-400/10 border border-amber-400/20 rounded px-3 py-2">
+          {selected.length} Spieler sind nicht durch {teamSize} teilbar —{' '}
+          {remainder} Spieler{remainder > 1 ? ' werden' : ' wird'} ignoriert.
+        </div>
+      )}
+
+      <div
+        className="grid gap-3"
+        style={{ gridTemplateColumns: `repeat(${Math.min(teams.length, 4)}, 1fr)` }}
+      >
+        {teams.map((members, teamIdx) => (
+          <div key={teamIdx} className="bg-surface border border-border rounded-lg p-3">
+            <div className="text-xs font-gaming text-zinc-500 mb-2 tracking-widest">
+              TEAM {teamIdx + 1}
+            </div>
+            <div className="flex flex-wrap gap-1">
+              {members.map(pid => {
+                const p = PLAYERS.find(pl => pl.id === pid)
+                const color = CLANS[p?.clan]?.color ?? '#71717a'
+                return (
+                  <button
+                    key={pid}
+                    type="button"
+                    title="Klicken: ins nächste Team verschieben"
+                    onClick={() => cyclePlayer(pid)}
+                    className="px-2 py-1 rounded text-xs font-semibold transition-opacity hover:opacity-70"
+                    style={{ background: `${color}20`, color, border: `1px solid ${color}40` }}
+                  >
+                    {p?.name ?? pid}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// ── CreateForm ────────────────────────────────────────────────────────────────
 
 function CreateForm({ onCreate, games }) {
   const [gameName, setGameName] = useState(games[0]?.name ?? '')
   const [format, setFormat]     = useState('1v1')
   const [selected, setSelected] = useState(PLAYERS.map(p => p.id))
+  const [teams, setTeams]       = useState([])
   const [saving, setSaving]     = useState(false)
   const [error, setError]       = useState(null)
+
+  const fmtIsTeam = isTeamFormat(format)
+  const tSize     = getTeamSize(format) ?? 2
+
+  useEffect(() => {
+    if (!isTeamFormat(format)) return
+    setTeams(buildTeams(selected, getTeamSize(format)))
+  }, [format, selected])
 
   function toggle(id) {
     setSelected(s => s.includes(id) ? s.filter(n => n !== id) : [...s, id])
   }
 
+  const canSubmit = fmtIsTeam
+    ? teams.length >= 2
+    : selected.length >= 2
+
   async function submit(e) {
     e.preventDefault()
-    if (selected.length < 2 || saving) return
+    if (!canSubmit || saving) return
     setSaving(true)
     setError(null)
     try {
-      const participants = PLAYERS.filter(p => selected.includes(p.id))
-        .map(p => ({ id: p.id, name: p.name, clan: p.clan }))
+      let participants
+      if (fmtIsTeam) {
+        participants = teams.map((memberIds, i) => ({
+          id: `team-${i}`,
+          name: `Team ${i + 1}`,
+          memberIds,
+        }))
+      } else {
+        participants = PLAYERS.filter(p => selected.includes(p.id))
+          .map(p => ({ id: p.id, name: p.name, clan: p.clan }))
+      }
       await onCreate(gameName, format, participants)
     } catch (err) {
       setError(err?.message ?? 'Firestore-Fehler — prüfe die Browser-Konsole.')
@@ -55,10 +169,10 @@ function CreateForm({ onCreate, games }) {
       {/* Format */}
       <div>
         <label className="block text-xs font-gaming text-zinc-500 uppercase tracking-widest mb-3">Format</label>
-        <div className="flex gap-3">
+        <div className="grid grid-cols-2 gap-3">
           {FORMATS.map(f => (
             <button key={f.id} type="button" onClick={() => setFormat(f.id)}
-              className={`flex-1 px-4 py-3 rounded-lg border text-left transition-colors
+              className={`px-4 py-3 rounded-lg border text-left transition-colors
                 ${format === f.id
                   ? 'border-sky-400 bg-sky-400/10 text-white'
                   : 'border-border bg-surface text-zinc-400 hover:border-zinc-500'}`}>
@@ -72,7 +186,8 @@ function CreateForm({ onCreate, games }) {
       {/* Players */}
       <div>
         <label className="block text-xs font-gaming text-zinc-500 uppercase tracking-widest mb-3">
-          Spieler ({selected.length} ausgewählt)
+          Spieler ({selected.length} ausgewählt
+          {fmtIsTeam && ` · ${Math.floor(selected.length / tSize)} Teams à ${tSize}`})
         </label>
         {['KKK', 'AE'].map(clanTag => {
           const clanPlayers = PLAYERS.filter(p => p.clan === clanTag)
@@ -109,19 +224,48 @@ function CreateForm({ onCreate, games }) {
         </div>
       </div>
 
+      {/* Team builder */}
+      {fmtIsTeam && teams.length >= 2 && (
+        <TeamBuilder
+          selected={selected}
+          teamSize={tSize}
+          teams={teams}
+          onChange={setTeams}
+        />
+      )}
+      {fmtIsTeam && teams.length < 2 && (
+        <div className="text-xs text-zinc-500">
+          Mindestens {tSize * 2} Spieler für 2 Teams auswählen.
+        </div>
+      )}
+
       {error && (
         <div className="text-red-400 text-sm bg-red-400/10 border border-red-400/30 rounded-lg px-4 py-3">
           {error}
         </div>
       )}
 
-      <button type="submit" disabled={selected.length < 2 || saving}
+      <button type="submit" disabled={!canSubmit || saving}
         className="px-8 py-3 bg-sky-500 hover:bg-sky-400 disabled:bg-zinc-800 disabled:text-zinc-600 text-white font-gaming tracking-widest rounded-lg transition-colors text-sm">
         {saving ? 'WIRD ERSTELLT…' : 'TURNIER STARTEN'}
       </button>
     </form>
   )
 }
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function formatLabel(format) {
+  if (format === 'ffa') return 'Jeder gegen jeden'
+  return FORMATS.find(f => f.id === format)?.label ?? 'Single Elimination'
+}
+
+function formatShort(format) {
+  if (format === 'ffa') return 'FFA'
+  return FORMATS.find(f => f.id === format)?.id?.toUpperCase() ?? 'Bracket'
+}
+
+// ── SalzBarometer ─────────────────────────────────────────────────────────────
 
 function SalzBarometer({ tournament, onVote }) {
   const votes = tournament.saltyVotes ?? 0
@@ -147,12 +291,21 @@ function SalzBarometer({ tournament, onVote }) {
   )
 }
 
+// ── TournamentDetail ──────────────────────────────────────────────────────────
+
 function TournamentDetail({ tournament, recordToggle, updateFFARanking, finishTournament, voteSalz, games }) {
-  const game = games.find(g => g.name === tournament.gameName) ?? null
-  const champion = tournament.format === 'ffa'
+  const game   = games.find(g => g.name === tournament.gameName) ?? null
+  const isTeam = isTeamFormat(tournament.format)
+
+  const champion   = tournament.format === 'ffa'
     ? tournament.ranking?.[0]
     : getChampion(tournament.bracket)
-  const champName = tournament.participants.find(p => p.id === champion)?.name ?? champion
+  const champPart  = tournament.participants.find(p => p.id === champion)
+  const champName  = champPart?.name ?? champion
+
+  const participantLabel = isTeam
+    ? `${tournament.participants.length} Teams`
+    : `${tournament.participants.length} Spieler`
 
   return (
     <div className="space-y-6">
@@ -163,7 +316,7 @@ function TournamentDetail({ tournament, recordToggle, updateFFARanking, finishTo
             {tournament.gameName}
           </h1>
           <div className="text-xs text-zinc-600 mt-1 tracking-wider">
-            {tournament.participants.length} Spieler · {tournament.format === 'ffa' ? 'Jeder gegen jeden' : 'Single Elimination'}
+            {participantLabel} · {formatLabel(tournament.format)}
             {tournament.status === 'done' && <span className="ml-2 text-zinc-700">· Abgeschlossen</span>}
           </div>
         </div>
@@ -199,11 +352,12 @@ function TournamentDetail({ tournament, recordToggle, updateFFARanking, finishTo
         />
       )}
 
-      {/* Salz-Barometer — always visible */}
       <SalzBarometer tournament={tournament} onVote={() => voteSalz(tournament.id)} />
     </div>
   )
 }
+
+// ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function TournamentPage() {
   const { id } = useParams()
@@ -261,7 +415,11 @@ export default function TournamentPage() {
       ) : (
         <div className="space-y-2">
           {tournaments.map(t => {
-            const game = games.find(g => g.name === t.gameName) ?? null
+            const game   = games.find(g => g.name === t.gameName) ?? null
+            const isTeam = isTeamFormat(t.format)
+            const countLabel = isTeam
+              ? `${t.participants.length} Teams`
+              : `${t.participants.length} Spieler`
             return (
               <button key={t.id} onClick={() => navigate(`/tournament/${t.id}`)}
                 className="w-full flex items-center justify-between bg-surface border border-border rounded-lg px-5 py-4 hover:border-zinc-500 transition-colors text-left group">
@@ -269,7 +427,9 @@ export default function TournamentPage() {
                   <span className="text-2xl">{game?.icon ?? '🎮'}</span>
                   <div>
                     <div className="font-semibold text-white">{t.gameName}</div>
-                    <div className="text-xs text-zinc-600 mt-0.5">{t.participants.length} Spieler · {t.format === 'ffa' ? 'FFA' : 'Bracket'}</div>
+                    <div className="text-xs text-zinc-600 mt-0.5">
+                      {countLabel} · {formatShort(t.format)}
+                    </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-5">

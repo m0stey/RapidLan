@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTournaments } from '../hooks/useFirestore'
-import { CLANS } from '../config'
+import { CLANS, isTeamFormat, FORMATS } from '../config'
 import { useGames } from '../contexts/GamesContext'
 import { getChampion } from '../engine/bracket'
 
@@ -95,7 +95,9 @@ export default function HistoryPage() {
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold text-white">{t.gameName}</div>
                     <div className="text-xs text-zinc-600 mt-0.5">
-                      {t.format === 'ffa' ? 'FFA' : 'Bracket'} · {t.participants.length} Spieler
+                      {t.format === 'ffa' ? 'FFA' : (FORMATS.find(f => f.id === t.format)?.id?.toUpperCase() ?? 'Bracket')}
+                      {' · '}
+                      {t.participants.length} {isTeamFormat(t.format) ? 'Teams' : 'Spieler'}
                     </div>
                   </div>
                   {champ && (
