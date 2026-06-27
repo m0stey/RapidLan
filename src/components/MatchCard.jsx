@@ -2,7 +2,7 @@ import { getPlayer, CLANS } from '../config'
 
 function Slot({ pid, isWinner, isBye, canClick, onClick, partById }) {
   if (isBye) {
-    return <div className="px-4 py-2.5 text-zinc-700 text-sm italic select-none">— Freilos —</div>
+    return <div className="px-4 py-2.5 text-muted-foreground text-sm italic select-none">— Freilos —</div>
   }
 
   const part   = pid ? (partById?.[pid] ?? null) : null
@@ -32,17 +32,17 @@ function Slot({ pid, isWinner, isBye, canClick, onClick, partById }) {
       <div className="flex items-center gap-2 min-w-0">
         {clan && <span className="w-1.5 h-1.5 rounded-sm shrink-0" style={{ background: clan.color }} />}
         <div className="min-w-0">
-          <div className={`font-semibold text-sm truncate ${pid ? 'text-zinc-100' : 'text-zinc-600'}`}>
+          <div className={`font-semibold text-sm truncate ${pid ? 'text-foreground' : 'text-muted-foreground'}`}>
             {displayName}
           </div>
           {memberLine && (
-            <div className="text-xs text-zinc-500 truncate">{memberLine}</div>
+            <div className="text-xs text-muted-foreground truncate">{memberLine}</div>
           )}
         </div>
       </div>
       <div className="flex items-center gap-2 shrink-0">
-        {isWinner && <span className="text-yellow-400 text-xs">👑</span>}
-        {clan && <span className="text-xs font-gaming opacity-50" style={{ color: clan.color }}>[{clan.tag}]</span>}
+        {isWinner && <span className="text-primary text-xs">👑</span>}
+        {clan && <span className="text-xs font-display opacity-50" style={{ color: clan.color }}>[{clan.tag}]</span>}
       </div>
     </button>
   )
@@ -57,10 +57,10 @@ export default function MatchCard({ match, roundIdx, matchIdx, onToggle, isEdita
 
   return (
     <div className={`bg-surface border rounded-lg overflow-hidden min-w-[200px] transition-colors
-      ${isNemesisMatch ? 'border-red-500/60' : canEdit ? 'border-border hover:border-zinc-500' : 'border-zinc-800'}
+      ${isNemesisMatch ? 'border-danger/60' : canEdit ? 'border-border hover:border-border-strong' : 'border-border'}
     `}>
       {isNemesisMatch && (
-        <div className="px-3 py-1 bg-red-500/10 border-b border-red-500/30 text-red-400 text-[10px] font-gaming tracking-widest text-center">
+        <div className="px-3 py-1 bg-danger/10 border-b border-danger/30 text-danger text-[10px] font-display tracking-widest text-center">
           ⚔️ ANGSTGEGNER-MATCH
         </div>
       )}

@@ -1,6 +1,6 @@
 export const CLANS = {
-  KKK: { tag: 'KKK', name: 'Kuhl Kids Klub', color: '#60a5fa', textClass: 'text-kkk', borderClass: 'border-kkk' },
-  AE:  { tag: 'AE',  name: 'Alpha Erpel',     color: '#f43f5e', textClass: 'text-ae',  borderClass: 'border-ae'  },
+  KKK: { tag: 'KKK', name: 'Kuhl Kids Klub', color: '#3b82f6', textClass: 'text-kkk', borderClass: 'border-kkk' },
+  AE:  { tag: 'AE',  name: 'Alpha Erpel',     color: '#f97316', textClass: 'text-ae',  borderClass: 'border-ae'  },
 }
 
 // id === name for simplicity (names are unique)

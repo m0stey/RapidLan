@@ -35,9 +35,9 @@ export function QuickAction({ children, variant = 'default', className, ...rest 
       type="button"
       {...rest}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] transition-colors',
+        'clip-tactical-sm inline-flex items-center gap-1.5 border px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] transition-all duration-200',
         variant === 'primary'
-          ? 'border-primary bg-primary text-primary-foreground hover:opacity-90'
+          ? 'border-primary bg-primary text-primary-foreground hover:shadow-glow-primary'
           : 'border-border bg-surface-2 text-foreground hover:border-primary hover:text-primary',
         className,
       )}

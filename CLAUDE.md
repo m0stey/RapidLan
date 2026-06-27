@@ -34,6 +34,8 @@ All persistent state lives in Firestore, synced in real-time via `onSnapshot`. C
 - `settings/coins` — `{ [playerId]: number }` Velen-Coins balances (default 100)
 - `settings/games` — game list (seeded from config, editable via UI)
 - `bets` — collection of betting records
+- `chats/{tournamentId}/messages` — real-time trash-talk chat; each message: `{ senderName, clan, text, timestamp }`. Last 40 messages loaded.
+- `mvpVotes/{tournamentId}` — one document per tournament; `{ [voterId]: votedForId }` (one vote per player, last-write-wins)
 
 **Firestore data model:**
 
@@ -85,7 +87,7 @@ Deleting a tournament sets `status: 'deleted'` (soft delete); `useTournaments()`
 - `src/hooks/useGames.js` — syncs `settings/games`, provides addGame/removeGame.
 - `src/hooks/useCoins.js` — syncs `settings/coins` + `bets` collection; provides placeBet, settleBets, giveCoinsTo.
 - `src/hooks/useChat.js` — real-time chat per tournament stored in `chats/{tournamentId}/messages`.
-- `src/hooks/useMvpVoting.js` — MVP votes stored in `mvp/{tournamentId}`.
+- `src/hooks/useMvpVoting.js` — MVP votes stored in `mvpVotes/{tournamentId}`.
 
 ### Context
 
@@ -117,7 +119,7 @@ Layout shell at `/`, nested pages:
 | `/roster` | RosterPage | Players, games (add/remove via UI), live scoring overview |
 | `/settings` | SettingsPage | Scoring config (Firestore-synced, 600ms debounce auto-save) + JSON export |
 | `/coins` | CoinsPage | Velen-Coins leaderboard + place bets on clan or player + admin reset |
-| `/beamer` | BeamerPage | Full-screen beamer mode — auto-rotates Clan War / Rankings / Kings / active brackets every 20s. Lives **outside** the Layout (no nav). Keyboard ← → or click to advance. Echtzeit-Flash on bracket change. Champion-Overlay on tournament finish. Live-Ticker-Laufband at the bottom. |
+| `/beamer` | BeamerPage | Full-screen beamer mode — auto-rotates Clan War / Rankings / Kings / active brackets every 20s. Lives **outside** the Layout (no nav). Keyboard ← → or click to advance. ESC closes Champion-Overlay or exits to `/`. Echtzeit-Flash on bracket change. Champion-Overlay on tournament finish. Live-Ticker-Laufband at the bottom. |
 
 ### Component overview
 

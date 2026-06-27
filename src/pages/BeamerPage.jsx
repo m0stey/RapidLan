@@ -17,25 +17,25 @@ function SlideClanWar({ kkkScore, aeScore }) {
 
   return (
     <div className="flex flex-col items-center justify-center h-full gap-12">
-      <div className="font-gaming text-2xl tracking-[0.4em] text-zinc-600 uppercase">⚔ CLAN WAR ⚔</div>
+      <div className="font-display text-2xl tracking-[0.4em] text-muted-foreground uppercase">⚔ CLAN WAR ⚔</div>
       <div className="flex items-end gap-20">
         <div className="text-center">
-          <div className="font-gaming font-black leading-none" style={{ fontSize: '10rem', color: CLANS.KKK.color }}>{kkkScore}</div>
-          <div className="font-gaming text-xl tracking-widest mt-4 text-zinc-400 uppercase">Kuhl Kids Klub</div>
-          <div className="font-gaming text-sm tracking-widest text-zinc-600 mt-1">KKK</div>
+          <div className="font-display font-black leading-none" style={{ fontSize: '10rem', color: CLANS.KKK.color }}>{kkkScore}</div>
+          <div className="font-display text-xl tracking-widest mt-4 text-secondary uppercase">Kuhl Kids Klub</div>
+          <div className="font-display text-sm tracking-widest text-muted-foreground mt-1">KKK</div>
         </div>
-        <div className="text-zinc-700 font-gaming text-5xl pb-12">VS</div>
+        <div className="text-muted-foreground font-display text-5xl pb-12">VS</div>
         <div className="text-center">
-          <div className="font-gaming font-black leading-none" style={{ fontSize: '10rem', color: CLANS.AE.color }}>{aeScore}</div>
-          <div className="font-gaming text-xl tracking-widest mt-4 text-zinc-400 uppercase">Alpha Erpel</div>
-          <div className="font-gaming text-sm tracking-widest text-zinc-600 mt-1">AE</div>
+          <div className="font-display font-black leading-none" style={{ fontSize: '10rem', color: CLANS.AE.color }}>{aeScore}</div>
+          <div className="font-display text-xl tracking-widest mt-4 text-secondary uppercase">Alpha Erpel</div>
+          <div className="font-display text-sm tracking-widest text-muted-foreground mt-1">AE</div>
         </div>
       </div>
-      <div className="w-[480px] h-5 rounded-full overflow-hidden bg-zinc-900 flex">
+      <div className="w-[480px] h-5 rounded-full overflow-hidden bg-background flex">
         <div className="transition-all duration-700" style={{ width: `${kkkPct}%`, background: CLANS.KKK.color }} />
         <div className="transition-all duration-700" style={{ width: `${aePct}%`, background: CLANS.AE.color }} />
       </div>
-      <div className="font-gaming text-lg tracking-widest" style={{ color: leader?.color ?? '#52525b' }}>
+      <div className="font-display text-lg tracking-widest" style={{ color: leader?.color ?? '#52525b' }}>
         {total === 0
           ? 'Noch keine Punkte'
           : leader
@@ -51,9 +51,9 @@ function SlideRankings({ players }) {
 
   return (
     <div className="flex flex-col h-full gap-8 py-6">
-      <div className="font-gaming text-xl tracking-[0.4em] text-zinc-600 uppercase text-center">Saison-Rangliste</div>
+      <div className="font-display text-xl tracking-[0.4em] text-muted-foreground uppercase text-center">Saison-Rangliste</div>
       {top.length === 0 ? (
-        <div className="flex-1 flex items-center justify-center font-gaming text-zinc-700 text-xl">
+        <div className="flex-1 flex items-center justify-center font-display text-muted-foreground text-xl">
           Noch keine Punkte — startet euer erstes Turnier.
         </div>
       ) : (
@@ -61,12 +61,12 @@ function SlideRankings({ players }) {
           {top.map((p, i) => {
             const clan = CLANS[p.clan]
             return (
-              <div key={p.id} className="flex items-center gap-5 bg-zinc-900/80 rounded-xl px-8 py-4">
-                <span className={`font-gaming text-2xl w-8 text-right ${i === 0 ? 'text-yellow-400' : 'text-zinc-700'}`}>{i + 1}</span>
+              <div key={p.id} className="flex items-center gap-5 bg-background/80 rounded-xl px-8 py-4">
+                <span className={`font-display text-2xl w-8 text-right ${i === 0 ? 'text-primary' : 'text-muted-foreground'}`}>{i + 1}</span>
                 <span className="text-xl w-7">{i === 0 ? '👑' : ''}</span>
-                <span className="flex-1 font-gaming text-2xl text-white">{p.name}</span>
-                <span className="font-gaming text-base" style={{ color: clan?.color }}>[{p.clan}]</span>
-                <span className="font-gaming text-2xl font-bold text-yellow-400 w-14 text-right">{p.points}</span>
+                <span className="flex-1 font-display text-2xl text-foreground">{p.name}</span>
+                <span className="font-display text-base" style={{ color: clan?.color }}>[{p.clan}]</span>
+                <span className="font-display text-2xl font-bold text-primary w-14 text-right">{p.points}</span>
               </div>
             )
           })}
@@ -81,9 +81,9 @@ function SlideKings({ kings, games }) {
 
   return (
     <div className="flex flex-col h-full gap-8 py-6">
-      <div className="font-gaming text-xl tracking-[0.4em] text-zinc-600 uppercase text-center">Könige der Disziplinen</div>
+      <div className="font-display text-xl tracking-[0.4em] text-muted-foreground uppercase text-center">Könige der Disziplinen</div>
       {entries.length === 0 ? (
-        <div className="flex-1 flex items-center justify-center font-gaming text-zinc-700 text-xl">
+        <div className="flex-1 flex items-center justify-center font-display text-muted-foreground text-xl">
           Noch keine Champions gekrönt.
         </div>
       ) : (
@@ -92,10 +92,10 @@ function SlideKings({ kings, games }) {
             const g    = games.find(x => x.name === game) ?? null
             const clan = CLANS[k.clan]
             return (
-              <div key={game} className="bg-zinc-900/80 rounded-xl p-6 text-center">
+              <div key={game} className="bg-background/80 rounded-xl p-6 text-center">
                 <div className="text-5xl mb-3">{g?.icon ?? '🎮'}</div>
-                <div className="text-zinc-500 text-sm mb-2 tracking-widest">{game}</div>
-                <div className="font-gaming text-2xl text-white">{k.name}</div>
+                <div className="text-muted-foreground text-sm mb-2 tracking-widest">{game}</div>
+                <div className="font-display text-2xl text-foreground">{k.name}</div>
                 <div className="text-sm mt-2 tracking-widest" style={{ color: clan?.color }}>
                   [{k.clan}] · {k.wins}× Titel
                 </div>
@@ -115,7 +115,7 @@ function SlideActiveBracket({ tournament, games }) {
   if (tournament.format === 'ffa') {
     return (
       <div className="flex flex-col h-full gap-8 py-6">
-        <div className="font-gaming text-xl tracking-[0.4em] text-zinc-600 uppercase text-center">
+        <div className="font-display text-xl tracking-[0.4em] text-muted-foreground uppercase text-center">
           {game?.icon} {tournament.gameName} — FFA
         </div>
         <div className="space-y-2 max-w-xl mx-auto w-full">
@@ -123,11 +123,11 @@ function SlideActiveBracket({ tournament, games }) {
             const p    = partById[pid]
             const clan = CLANS[p?.clan]
             return (
-              <div key={pid} className="flex items-center gap-5 bg-zinc-900/80 rounded-xl px-8 py-4">
-                <span className={`font-gaming text-2xl w-6 ${i === 0 ? 'text-yellow-400' : 'text-zinc-600'}`}>{i + 1}</span>
+              <div key={pid} className="flex items-center gap-5 bg-background/80 rounded-xl px-8 py-4">
+                <span className={`font-display text-2xl w-6 ${i === 0 ? 'text-primary' : 'text-muted-foreground'}`}>{i + 1}</span>
                 <span className="w-6 text-xl">{i === 0 ? '👑' : ''}</span>
-                <span className="flex-1 font-gaming text-2xl text-white">{p?.name ?? pid}</span>
-                <span className="font-gaming text-base" style={{ color: clan?.color }}>[{p?.clan}]</span>
+                <span className="flex-1 font-display text-2xl text-foreground">{p?.name ?? pid}</span>
+                <span className="font-display text-base" style={{ color: clan?.color }}>[{p?.clan}]</span>
               </div>
             )
           })}
@@ -139,13 +139,13 @@ function SlideActiveBracket({ tournament, games }) {
   const { rounds } = tournament.bracket
   return (
     <div className="flex flex-col h-full gap-6 py-6">
-      <div className="font-gaming text-xl tracking-[0.4em] text-zinc-600 uppercase text-center">
+      <div className="font-display text-xl tracking-[0.4em] text-muted-foreground uppercase text-center">
         {game?.icon} {tournament.gameName} — Bracket
       </div>
       <div className="flex gap-8 overflow-x-auto items-start px-4 flex-1">
         {rounds.map((round, rIdx) => (
           <div key={rIdx} className="flex flex-col min-w-[180px]">
-            <div className={`text-center text-sm font-gaming tracking-widest uppercase mb-5 ${rIdx === rounds.length - 1 ? 'text-yellow-500' : 'text-zinc-600'}`}>
+            <div className={`text-center text-sm font-display tracking-widest uppercase mb-5 ${rIdx === rounds.length - 1 ? 'text-primary' : 'text-muted-foreground'}`}>
               {roundLabel(rIdx, rounds.length)}
             </div>
             <div className="flex flex-col" style={{ gap: `${Math.pow(2, rIdx) * 2}rem` }}>
@@ -153,14 +153,14 @@ function SlideActiveBracket({ tournament, games }) {
                 const playerA = partById[match.a]
                 const playerB = partById[match.b]
                 return (
-                  <div key={mIdx} className="bg-zinc-900/80 rounded-lg overflow-hidden w-44">
+                  <div key={mIdx} className="bg-background/80 rounded-lg overflow-hidden w-44">
                     {[[playerA, match.a], [playerB, match.b]].map(([p, id], si) => (
                       <div key={si}
-                        className={`px-4 py-3 font-gaming text-base flex items-center justify-between
-                          ${match.winner === id ? 'bg-sky-500/20 text-white' : 'text-zinc-500'}
-                          ${si === 0 ? 'border-b border-zinc-800' : ''}`}>
+                        className={`px-4 py-3 font-display text-base flex items-center justify-between
+                          ${match.winner === id ? 'bg-kkk/20 text-foreground' : 'text-muted-foreground'}
+                          ${si === 0 ? 'border-b border-border' : ''}`}>
                         <span>{p?.name ?? (id ? '?' : 'BYE')}</span>
-                        {match.winner === id && <span className="text-yellow-400 text-sm">✓</span>}
+                        {match.winner === id && <span className="text-primary text-sm">✓</span>}
                       </div>
                     ))}
                   </div>
@@ -188,18 +188,18 @@ function MatchAlert({ alert, onDismiss }) {
       onClick={onDismiss}
     >
       <div className="animate-match-alert text-center space-y-6 px-16">
-        <div className="font-gaming text-xl tracking-[0.5em] text-zinc-500 uppercase">Turnier abgeschlossen</div>
+        <div className="font-display text-xl tracking-[0.5em] text-muted-foreground uppercase">Turnier abgeschlossen</div>
         <div className="text-8xl">👑</div>
         <div
-          className="font-gaming font-black tracking-widest"
+          className="font-display font-black tracking-widest"
           style={{ fontSize: '7rem', color: clan?.color ?? '#facc15', lineHeight: 1 }}
         >
           {alert.champion}
         </div>
-        <div className="font-gaming text-2xl text-zinc-400 tracking-widest">
+        <div className="font-display text-2xl text-secondary tracking-widest">
           gewinnt {alert.gameName}
         </div>
-        <div className="font-gaming text-sm tracking-widest mt-4" style={{ color: clan?.color }}>
+        <div className="font-display text-sm tracking-widest mt-4" style={{ color: clan?.color }}>
           [{alert.clan}] · {clan?.name}
         </div>
       </div>
@@ -220,8 +220,8 @@ function Ticker({ tournaments, clanScore }) {
   const text = parts.join('   ·   ')
 
   return (
-    <div className="absolute bottom-12 left-0 right-0 overflow-hidden h-7 z-30 border-t border-zinc-900">
-      <div className="animate-ticker whitespace-nowrap font-gaming text-xs text-zinc-600 tracking-widest py-1 px-4">
+    <div className="absolute bottom-12 left-0 right-0 overflow-hidden h-7 z-30 border-t border-border">
+      <div className="animate-ticker whitespace-nowrap font-display text-xs text-muted-foreground tracking-widest py-1 px-4">
         {text}
       </div>
     </div>
@@ -315,7 +315,7 @@ export default function BeamerPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="font-gaming text-zinc-600 text-2xl tracking-widest">VERBINDE…</div>
+        <div className="font-display text-muted-foreground text-2xl tracking-widest">VERBINDE…</div>
       </div>
     )
   }
@@ -327,7 +327,7 @@ export default function BeamerPage() {
 
   return (
     <div
-      className="min-h-screen bg-black font-gaming text-white select-none cursor-pointer relative overflow-hidden"
+      className="min-h-screen bg-black font-display text-foreground select-none cursor-pointer relative overflow-hidden"
       onClick={() => !matchAlert && advance(1)}
     >
       {/* Echtzeit-Flash overlay */}
@@ -346,11 +346,11 @@ export default function BeamerPage() {
 
       {/* Header bar */}
       <div className="absolute top-0 left-0 right-0 flex justify-between items-center px-12 py-5 z-20">
-        <div className="font-gaming font-black text-xl tracking-widest">
-          RAPID<span className="text-sky-400">LAN</span>
-          <span className="text-zinc-700 ml-3 text-sm">Velen · Season 2026</span>
+        <div className="font-display font-black text-xl tracking-widest">
+          RAPID<span className="text-kkk">LAN</span>
+          <span className="text-muted-foreground ml-3 text-sm">Velen · Season 2026</span>
         </div>
-        <div className="text-zinc-700 text-xs tracking-widest">← → Klick · ESC schließen</div>
+        <div className="text-muted-foreground text-xs tracking-widest">← → Klick · ESC schließen</div>
       </div>
 
       {/* Slide content */}
@@ -370,16 +370,16 @@ export default function BeamerPage() {
           <button
             key={i}
             onClick={e => { e.stopPropagation(); setIdx(i); setAnimKey(k => k + 1) }}
-            className={`rounded-full transition-all duration-300 ${i === idx ? 'w-5 h-2 bg-white' : 'w-2 h-2 bg-zinc-700 hover:bg-zinc-500'}`}
+            className={`rounded-full transition-all duration-300 ${i === idx ? 'w-5 h-2 bg-white' : 'w-2 h-2 bg-surface-2 hover:bg-surface-2'}`}
           />
         ))}
       </div>
 
       {/* Progress bar */}
-      <div className="absolute bottom-0 left-0 right-0 h-1 bg-zinc-900 z-20">
+      <div className="absolute bottom-0 left-0 right-0 h-1 bg-background z-20">
         <div
           key={animKey}
-          className="h-full bg-sky-400"
+          className="h-full bg-kkk"
           style={{ animation: `beamerProgress ${DURATION}ms linear forwards` }}
         />
       </div>

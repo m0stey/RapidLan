@@ -15,17 +15,17 @@ export default function ClanWarBar({ kkkScore, aeScore, gameStats }) {
     <div className="bg-card border border-border rounded-xl p-6">
       <div className="flex justify-between items-end mb-5">
         <div>
-          <div className="font-gaming text-4xl font-black" style={{ color: CLANS.KKK.color }}>
+          <div className="font-display text-4xl font-black" style={{ color: CLANS.KKK.color }}>
             {kkkScore}
           </div>
-          <div className="text-zinc-500 text-xs tracking-widest mt-1 uppercase">Kuhl Kids Klub</div>
+          <div className="text-muted-foreground text-xs tracking-widest mt-1 uppercase">Kuhl Kids Klub</div>
         </div>
-        <div className="text-zinc-600 font-gaming text-sm tracking-widest pb-1">⚔ CLAN WAR</div>
+        <div className="text-muted-foreground font-display text-sm tracking-widest pb-1">⚔ CLAN WAR</div>
         <div className="text-right">
-          <div className="font-gaming text-4xl font-black" style={{ color: CLANS.AE.color }}>
+          <div className="font-display text-4xl font-black" style={{ color: CLANS.AE.color }}>
             {aeScore}
           </div>
-          <div className="text-zinc-500 text-xs tracking-widest mt-1 uppercase">Alpha Erpel</div>
+          <div className="text-muted-foreground text-xs tracking-widest mt-1 uppercase">Alpha Erpel</div>
         </div>
       </div>
 
@@ -35,7 +35,7 @@ export default function ClanWarBar({ kkkScore, aeScore, gameStats }) {
       </div>
 
       <div className="mt-3 flex items-center justify-between">
-        <div className="text-xs text-zinc-500">
+        <div className="text-xs text-muted-foreground">
           {total === 0
             ? 'Noch keine Saisonpunkte — startet euer erstes Turnier.'
             : leader
@@ -45,7 +45,7 @@ export default function ClanWarBar({ kkkScore, aeScore, gameStats }) {
         {hasGameStats && (
           <button
             onClick={() => setShowGames(v => !v)}
-            className="text-xs text-zinc-600 hover:text-zinc-400 transition-colors font-gaming tracking-wider">
+            className="text-xs text-muted-foreground hover:text-secondary transition-colors font-display tracking-wider">
             {showGames ? '▲ Ausblenden' : '▼ Spielübersicht'}
           </button>
         )}
@@ -59,13 +59,13 @@ export default function ClanWarBar({ kkkScore, aeScore, gameStats }) {
             return (
               <div key={game} className="flex items-center gap-3 text-xs">
                 <span className="text-base w-5 text-center">{icon}</span>
-                <span className="text-zinc-500 w-32 truncate">{game}</span>
-                <span className="font-gaming font-bold w-4 text-right" style={{ color: CLANS.KKK.color }}>{KKK}</span>
+                <span className="text-muted-foreground w-32 truncate">{game}</span>
+                <span className="font-display font-bold w-4 text-right" style={{ color: CLANS.KKK.color }}>{KKK}</span>
                 <div className="flex-1 h-2 rounded-full overflow-hidden bg-surface flex">
                   <div style={{ width: `${kPct}%`, background: CLANS.KKK.color }} />
                   <div style={{ width: `${100 - kPct}%`, background: CLANS.AE.color }} />
                 </div>
-                <span className="font-gaming font-bold w-4 text-left" style={{ color: CLANS.AE.color }}>{AE}</span>
+                <span className="font-display font-bold w-4 text-left" style={{ color: CLANS.AE.color }}>{AE}</span>
               </div>
             )
           })}

@@ -2,63 +2,113 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================
+   RapidLan — 2014-Gamescom retro layer (Direction B)
+   gunmetal-blue base · electric-violet signature ·
+   blue-vs-orange clans · angular panels · thin glow · scanlines
+   ============================================================ */
+
 @layer base {
   * {
-    border-color: rgba(255, 255, 255, 0.10);
+    border-color: rgba(255, 255, 255, 0.08);
   }
+  html { color-scheme: dark; }
   body {
-    background-color: #16161f;
-    color: #f4f4f8;
+    background-color: #0c0d14;
+    color: #eef0f6;
     font-family: 'Inter', system-ui, sans-serif;
-    font-feature-settings: "ss01", "cv11";
+    font-feature-settings: "ss01", "cv11", "tnum";
+    -webkit-font-smoothing: antialiased;
   }
   h1, h2, h3, h4 {
     font-family: 'Anton', sans-serif;
     letter-spacing: -0.01em;
   }
+  ::selection { background: rgba(139, 92, 246, 0.35); color: #fff; }
+
+  /* Global scanline + faint grid texture, fixed behind UI, non-interactive */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.022) 0 1px,
+        transparent 1px 3px
+      );
+    opacity: 0.6;
+  }
 }
 
-@keyframes beamerProgress {
-  from { width: 0% }
-  to   { width: 100% }
+@layer components {
+  /* Angular "tactical" panel — bevels top-left + bottom-right.
+     The esports-booth card shape. Use clip-tactical on cards/heroes. */
+  .clip-tactical {
+    clip-path: polygon(
+      12px 0, 100% 0, 100% calc(100% - 12px),
+      calc(100% - 12px) 100%, 0 100%, 0 12px
+    );
+  }
+  .clip-tactical-sm {
+    clip-path: polygon(
+      7px 0, 100% 0, 100% calc(100% - 7px),
+      calc(100% - 7px) 100%, 0 100%, 0 7px
+    );
+  }
+
+  /* Oblique display treatment — the aggressive 2014 slant. Use sparingly. */
+  .oblique { transform: skewX(-7deg); }
+  .oblique-undo { transform: skewX(7deg); display: inline-block; }
+
+  /* HUD eyebrow label */
+  .hud-label {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    color: #8b90a6;
+  }
+
+  /* Opt-in grid texture for heroes / beamer */
+  .tex-grid {
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 44px 44px, 44px 44px;
+  }
 }
 
-@keyframes ticker {
-  from { transform: translateX(100%) }
-  to   { transform: translateX(-100%) }
+@layer utilities {
+  .text-glow-primary { text-shadow: 0 0 14px rgba(139, 92, 246, 0.65); }
+  .text-glow-kkk     { text-shadow: 0 0 14px rgba(59, 130, 246, 0.65); }
+  .text-glow-ae      { text-shadow: 0 0 14px rgba(249, 115, 22, 0.65); }
+  .text-glow-success { text-shadow: 0 0 12px rgba(52, 211, 153, 0.6); }
 }
 
-@keyframes beamerFlash {
-  0%   { opacity: 0 }
-  20%  { opacity: 1 }
-  80%  { opacity: 1 }
-  100% { opacity: 0 }
-}
+/* ---- existing animations (kept; nothing depending on them breaks) ---- */
+@keyframes beamerProgress { from { width: 0% } to { width: 100% } }
+@keyframes ticker { from { transform: translateX(100%) } to { transform: translateX(-100%) } }
+@keyframes beamerFlash { 0% { opacity: 0 } 20% { opacity: 1 } 80% { opacity: 1 } 100% { opacity: 0 } }
+@keyframes matchAlertIn { from { opacity: 0; transform: scale(0.85) } to { opacity: 1; transform: scale(1) } }
 
-@keyframes matchAlertIn {
-  from { opacity: 0; transform: scale(0.85) }
-  to   { opacity: 1; transform: scale(1) }
-}
+.animate-ticker { animation: ticker 28s linear infinite; }
+.animate-beamer-flash { animation: beamerFlash 0.8s ease-in-out forwards; }
+.animate-match-alert { animation: matchAlertIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
 
-.animate-ticker {
-  animation: ticker 28s linear infinite;
-}
+/* ---- clan accent switch (data-attr on <html>) ---- */
+:root { --clan-primary: #3b82f6; }            /* KKK blue (default) */
+html[data-clan="AE"]  { --clan-primary: #f97316; }  /* AE orange */
+html[data-clan="tie"] { --clan-primary: #8b5cf6; }  /* neutral violet */
 
-.animate-beamer-flash {
-  animation: beamerFlash 0.8s ease-in-out forwards;
-}
-
-.animate-match-alert {
-  animation: matchAlertIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-}
-
-/* Clan theme switching via data attribute on <html> */
-:root {
-  --clan-primary: #60a5fa;   /* KKK blue (default) */
-}
-html[data-clan="AE"] {
-  --clan-primary: #f43f5e;   /* AE red/rose */
-}
-html[data-clan="tie"] {
-  --clan-primary: #a78bfa;   /* neutral purple */
+/* ---- respect reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  .animate-ticker,
+  .animate-beamer-flash,
+  .animate-match-alert,
+  .animate-flicker,
+  .animate-sweep { animation: none !important; }
 }

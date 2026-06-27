@@ -10,17 +10,17 @@ function Stepper({ value, onChange, min = 0, max = 50 }) {
     <div className="flex items-center gap-1">
       <button
         onClick={() => onChange(Math.max(min, value - 1))}
-        className="w-7 h-7 rounded border border-border bg-surface text-zinc-400 hover:text-white hover:border-zinc-500 transition-colors text-sm font-bold leading-none"
+        className="w-7 h-7 rounded border border-border bg-surface text-secondary hover:text-foreground hover:border-border-strong transition-colors text-sm font-bold leading-none"
       >−</button>
       <input
         type="number"
         value={value}
         onChange={e => onChange(Math.max(min, Math.min(max, parseInt(e.target.value) || 0)))}
-        className="w-14 text-center bg-surface border border-border rounded text-white font-gaming text-sm py-1 outline-none focus:border-sky-400 transition-colors"
+        className="w-14 text-center bg-surface border border-border rounded text-foreground font-display text-sm py-1 outline-none focus:border-kkk transition-colors"
       />
       <button
         onClick={() => onChange(Math.min(max, value + 1))}
-        className="w-7 h-7 rounded border border-border bg-surface text-zinc-400 hover:text-white hover:border-zinc-500 transition-colors text-sm font-bold leading-none"
+        className="w-7 h-7 rounded border border-border bg-surface text-secondary hover:text-foreground hover:border-border-strong transition-colors text-sm font-bold leading-none"
       >+</button>
     </div>
   )
@@ -30,7 +30,7 @@ function Stepper({ value, onChange, min = 0, max = 50 }) {
 function Section({ title, children }) {
   return (
     <div className="bg-card border border-border rounded-xl p-6 space-y-5">
-      <h2 className="font-gaming text-xs tracking-widest text-zinc-400 uppercase">{title}</h2>
+      <h2 className="font-display text-xs tracking-widest text-secondary uppercase">{title}</h2>
       {children}
     </div>
   )
@@ -40,8 +40,8 @@ function Row({ label, desc, children }) {
   return (
     <div className="flex items-center justify-between gap-4">
       <div>
-        <div className="text-zinc-200 font-semibold text-sm">{label}</div>
-        {desc && <div className="text-zinc-600 text-xs mt-0.5">{desc}</div>}
+        <div className="text-foreground font-semibold text-sm">{label}</div>
+        {desc && <div className="text-muted-foreground text-xs mt-0.5">{desc}</div>}
       </div>
       {children}
     </div>
@@ -137,10 +137,10 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6 max-w-2xl">
       <div className="flex items-center justify-between">
-        <h1 className="font-gaming text-2xl font-black text-white tracking-widest">EINSTELLUNGEN</h1>
-        <span className={`text-xs font-gaming tracking-wider transition-all duration-300 ${
-          status === 'saved'  ? 'text-green-400' :
-          status === 'saving' ? 'text-zinc-500'  : 'opacity-0'
+        <h1 className="font-display text-2xl font-black text-foreground tracking-widest">EINSTELLUNGEN</h1>
+        <span className={`text-xs font-display tracking-wider transition-all duration-300 ${
+          status === 'saved'  ? 'text-success' :
+          status === 'saving' ? 'text-muted-foreground'  : 'opacity-0'
         }`}>
           {status === 'saved' ? '✓ GESPEICHERT' : 'SPEICHERT…'}
         </span>
@@ -148,7 +148,7 @@ export default function SettingsPage() {
 
       {/* Bracket Points */}
       <Section title="Bracket-Punkte">
-        <p className="text-zinc-600 text-xs">Punkte je Abschneiden in K.o.-Turnieren.</p>
+        <p className="text-muted-foreground text-xs">Punkte je Abschneiden in K.o.-Turnieren.</p>
         <div className="grid grid-cols-1 gap-4">
           <Row label="Champion" desc="Gewinnt das Finale [#1]">
             <Stepper value={local.bracket.champion} onChange={v => setBracket('champion', v)} min={0} max={100} />
@@ -167,7 +167,7 @@ export default function SettingsPage() {
 
       {/* FFA Points */}
       <Section title="FFA-Punkte (Jeder-gegen-jeden)">
-        <p className="text-zinc-600 text-xs">Punkte je Platzierung für Free-For-All Spieleformate.</p>
+        <p className="text-muted-foreground text-xs">Punkte je Platzierung für Free-For-All Spieleformate.</p>
         <div className="grid grid-cols-1 gap-4">
           {local.ffa.map((pts, i) => (
             <Row key={i} label={`Platz ${i + 1}`}>
@@ -192,7 +192,7 @@ export default function SettingsPage() {
 
       {/* Game Multipliers */}
       <Section title="Spiel-Multiplikatoren">
-        <p className="text-zinc-600 text-xs">
+        <p className="text-muted-foreground text-xs">
           Alle Punkte eines Turniers werden mit dem Faktor des jeweiligen Spieltyps multipliziert.
         </p>
         <div className="grid grid-cols-1 gap-4">
@@ -205,7 +205,7 @@ export default function SettingsPage() {
               <select
                 value={val}
                 onChange={e => setMultiplier(type, parseFloat(e.target.value))}
-                className="bg-surface border border-border text-white rounded-lg px-3 py-1.5 text-sm font-gaming outline-none focus:border-sky-400 transition-colors cursor-pointer"
+                className="bg-surface border border-border text-foreground rounded-lg px-3 py-1.5 text-sm font-display outline-none focus:border-kkk transition-colors cursor-pointer"
               >
                 {MULTIPLIER_OPTIONS.map(opt => (
                   <option key={opt} value={opt}>
@@ -220,7 +220,7 @@ export default function SettingsPage() {
 
       {/* Live Preview */}
       <Section title="Vorschau">
-        <p className="text-zinc-600 text-xs">Was ein Champion mit den aktuellen Einstellungen verdient.</p>
+        <p className="text-muted-foreground text-xs">Was ein Champion mit den aktuellen Einstellungen verdient.</p>
         <div className="grid grid-cols-2 gap-3">
           {[
             { label: 'Bracket-Champion',      pts: local.bracket.champion, sub: 'Ohne Multiplikator' },
@@ -229,14 +229,14 @@ export default function SettingsPage() {
             { label: `Party-Champion`,         pts: partyPts,               sub: `×${local.gameMultipliers.party} Multiplikator`   },
           ].map(({ label, pts, sub }) => (
             <div key={label} className="bg-surface border border-border rounded-lg px-4 py-3">
-              <div className="text-zinc-500 text-xs">{label}</div>
-              <div className="font-gaming text-2xl font-black text-yellow-400 mt-1">{pts}</div>
-              <div className="text-zinc-600 text-xs mt-0.5">{sub}</div>
+              <div className="text-muted-foreground text-xs">{label}</div>
+              <div className="font-display text-2xl font-black text-primary mt-1">{pts}</div>
+              <div className="text-muted-foreground text-xs mt-0.5">{sub}</div>
             </div>
           ))}
         </div>
         {local.matchWinBonus > 0 && (
-          <p className="text-xs text-zinc-500 mt-2">
+          <p className="text-xs text-muted-foreground mt-2">
             + {local.matchWinBonus} Punkt{local.matchWinBonus !== 1 ? 'e' : ''} je gewonnenem Match (Bracket)
           </p>
         )}
@@ -247,7 +247,7 @@ export default function SettingsPage() {
         <Row label="Saison-Export" desc="Alle Turnierdaten als JSON herunterladen">
           <button
             onClick={() => exportJSON(tournaments)}
-            className="px-4 py-2 border border-zinc-600 text-zinc-300 hover:text-white hover:border-zinc-400 font-gaming text-xs tracking-widest rounded-lg transition-colors"
+            className="px-4 py-2 border border-border-strong text-secondary hover:text-foreground hover:border-border-strong font-display text-xs tracking-widest rounded-lg transition-colors"
           >
             ⬇ JSON EXPORT
           </button>
@@ -258,7 +258,7 @@ export default function SettingsPage() {
       <div className="flex justify-end">
         <button
           onClick={reset}
-          className="px-4 py-2 border border-red-500/30 text-red-400/70 hover:text-red-400 hover:border-red-500/60 font-gaming text-xs tracking-widest rounded-lg transition-colors"
+          className="px-4 py-2 border border-danger/30 text-danger/70 hover:text-danger hover:border-danger/60 font-display text-xs tracking-widest rounded-lg transition-colors"
         >
           Auf Standard zurücksetzen
         </button>

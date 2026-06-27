@@ -66,21 +66,21 @@ export default function Home() {
 
       {active.length > 0 && (
         <section>
-          <h2 className="font-gaming text-xs tracking-widest text-zinc-500 uppercase mb-3">Aktive Turniere</h2>
+          <h2 className="font-display text-xs tracking-widest text-muted-foreground uppercase mb-3">Aktive Turniere</h2>
           <div className="space-y-2">
             {active.map(t => {
               const game = games.find(g => g.name === t.gameName) ?? null
               return (
                 <Link key={t.id} to={`/tournament/${t.id}`}
-                  className="flex items-center justify-between bg-card border border-border rounded-lg px-5 py-4 hover:border-zinc-500 transition-colors group">
+                  className="flex items-center justify-between bg-card border border-border rounded-lg px-5 py-4 hover:border-border-strong transition-colors group">
                   <div className="flex items-center gap-4">
                     <span className="text-2xl">{game?.icon ?? '🎮'}</span>
                     <div>
-                      <div className="font-semibold text-white">{t.gameName}</div>
-                      <div className="text-xs text-zinc-500 mt-0.5">{t.participants.length} Spieler · {fmtShort(t.format)}</div>
+                      <div className="font-semibold text-foreground">{t.gameName}</div>
+                      <div className="text-xs text-muted-foreground mt-0.5">{t.participants.length} Spieler · {fmtShort(t.format)}</div>
                     </div>
                   </div>
-                  <div className="text-xs font-gaming text-green-400 tracking-widest group-hover:text-green-300 transition-colors">LIVE →</div>
+                  <div className="text-xs font-display text-success tracking-widest group-hover:text-success transition-colors">LIVE →</div>
                 </Link>
               )
             })}
@@ -91,23 +91,23 @@ export default function Home() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Top Players */}
         <section>
-          <h2 className="font-gaming text-xs tracking-widest text-zinc-500 uppercase mb-3">Saison-Rangliste</h2>
+          <h2 className="font-display text-xs tracking-widest text-muted-foreground uppercase mb-3">Saison-Rangliste</h2>
           {loading ? (
-            <div className="text-zinc-600 text-sm">Lade…</div>
+            <div className="text-muted-foreground text-sm">Lade…</div>
           ) : topPlayers.length === 0 ? (
-            <div className="text-zinc-600 text-sm">Noch keine Punkte — spielt ein Turnier.</div>
+            <div className="text-muted-foreground text-sm">Noch keine Punkte — spielt ein Turnier.</div>
           ) : (
             <div className="space-y-1">
               {topPlayers.map((p, i) => {
                 const clan = CLANS[p.clan]
                 return (
                   <div key={p.id} className="flex items-center gap-3 bg-surface border border-border rounded-lg px-4 py-3">
-                    <span className={`font-gaming font-bold w-5 text-right text-sm ${i === 0 ? 'text-yellow-400' : 'text-zinc-600'}`}>{i + 1}</span>
+                    <span className={`font-display font-bold w-5 text-right text-sm ${i === 0 ? 'text-primary' : 'text-muted-foreground'}`}>{i + 1}</span>
                     {i === 0 && <span className="text-base">👑</span>}
                     {i > 0 && <span className="w-5" />}
-                    <span className="flex-1 font-semibold text-white">{p.name}</span>
-                    <span className="text-xs font-gaming" style={{ color: clan?.color }}>[{p.clan}]</span>
-                    <span className="font-gaming font-bold text-yellow-400 text-sm">{p.points}</span>
+                    <span className="flex-1 font-semibold text-foreground">{p.name}</span>
+                    <span className="text-xs font-display" style={{ color: clan?.color }}>[{p.clan}]</span>
+                    <span className="font-display font-bold text-primary text-sm">{p.points}</span>
                   </div>
                 )
               })}
@@ -117,9 +117,9 @@ export default function Home() {
 
         {/* Game Kings */}
         <section>
-          <h2 className="font-gaming text-xs tracking-widest text-zinc-500 uppercase mb-3">Könige der Disziplinen</h2>
+          <h2 className="font-display text-xs tracking-widest text-muted-foreground uppercase mb-3">Könige der Disziplinen</h2>
           {kingEntries.length === 0 ? (
-            <div className="text-zinc-600 text-sm">Noch keine Champions gekrönt.</div>
+            <div className="text-muted-foreground text-sm">Noch keine Champions gekrönt.</div>
           ) : (
             <div className="grid grid-cols-2 gap-2">
               {kingEntries.map(([game, k]) => {
@@ -127,8 +127,8 @@ export default function Home() {
                 const clan = CLANS[k.clan]
                 return (
                   <div key={game} className="bg-surface border border-border rounded-lg p-3">
-                    <div className="text-xs text-zinc-500 mb-1">{g?.icon} {game}</div>
-                    <div className="font-semibold text-white text-sm">{k.name}</div>
+                    <div className="text-xs text-muted-foreground mb-1">{g?.icon} {game}</div>
+                    <div className="font-semibold text-foreground text-sm">{k.name}</div>
                     <div className="text-xs mt-0.5" style={{ color: clan?.color }}>[{k.clan}] · {k.wins}× Titel</div>
                   </div>
                 )
@@ -143,19 +143,19 @@ export default function Home() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {eloRanking.length > 0 && (
             <section>
-              <h2 className="font-gaming text-xs tracking-widest text-zinc-500 uppercase mb-3">Elo-Rating ⚡</h2>
+              <h2 className="font-display text-xs tracking-widest text-muted-foreground uppercase mb-3">Elo-Rating ⚡</h2>
               <div className="space-y-1">
                 {eloRanking.map((p, i) => {
                   const clan = CLANS[p.clan]
                   return (
                     <Link key={p.id} to={`/players/${p.id}`}
-                      className="flex items-center gap-3 bg-surface border border-border rounded-lg px-4 py-3 hover:border-zinc-600 transition-colors">
-                      <span className={`font-gaming font-bold w-5 text-right text-sm ${i === 0 ? 'text-purple-400' : 'text-zinc-600'}`}>{i + 1}</span>
+                      className="flex items-center gap-3 bg-surface border border-border rounded-lg px-4 py-3 hover:border-border-strong transition-colors">
+                      <span className={`font-display font-bold w-5 text-right text-sm ${i === 0 ? 'text-purple-400' : 'text-muted-foreground'}`}>{i + 1}</span>
                       {i === 0 && <span className="text-base">⚡</span>}
                       {i > 0 && <span className="w-5" />}
-                      <span className="flex-1 font-semibold text-white">{p.name}</span>
-                      <span className="text-xs font-gaming" style={{ color: clan?.color }}>[{p.clan}]</span>
-                      <span className="font-gaming font-bold text-purple-400 text-sm">{p.elo}</span>
+                      <span className="flex-1 font-semibold text-foreground">{p.name}</span>
+                      <span className="text-xs font-display" style={{ color: clan?.color }}>[{p.clan}]</span>
+                      <span className="font-display font-bold text-purple-400 text-sm">{p.elo}</span>
                     </Link>
                   )
                 })}
@@ -165,22 +165,22 @@ export default function Home() {
 
           {totalSalt > 0 && (
             <section>
-              <h2 className="font-gaming text-xs tracking-widest text-zinc-500 uppercase mb-3">🌶️ Träne von Velen</h2>
+              <h2 className="font-display text-xs tracking-widest text-muted-foreground uppercase mb-3">🌶️ Träne von Velen</h2>
               <div className="bg-surface border border-border rounded-lg px-5 py-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-zinc-400 text-sm">Gesamt-Salzigkeit</span>
-                  <span className="font-gaming text-red-400 font-bold">{totalSalt} 🌶️</span>
+                  <span className="text-secondary text-sm">Gesamt-Salzigkeit</span>
+                  <span className="font-display text-danger font-bold">{totalSalt} 🌶️</span>
                 </div>
                 {saltiestT && (saltiestT.saltyVotes ?? 0) > 0 && (
                   <div className="flex items-center justify-between border-t border-border pt-3">
                     <div>
-                      <div className="text-xs text-zinc-600 uppercase tracking-widest mb-1">Salzigstes Turnier</div>
+                      <div className="text-xs text-muted-foreground uppercase tracking-widest mb-1">Salzigstes Turnier</div>
                       <Link to={`/tournament/${saltiestT.id}`}
-                        className="font-semibold text-white hover:text-zinc-300 transition-colors">
+                        className="font-semibold text-foreground hover:text-secondary transition-colors">
                         {saltiestT.gameName}
                       </Link>
                     </div>
-                    <span className="font-gaming text-red-400">{'🌶️'.repeat(Math.min(saltiestT.saltyVotes, 5))}</span>
+                    <span className="font-display text-danger">{'🌶️'.repeat(Math.min(saltiestT.saltyVotes, 5))}</span>
                   </div>
                 )}
               </div>
@@ -192,21 +192,21 @@ export default function Home() {
       {recent.length > 0 && (
         <section>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="font-gaming text-xs tracking-widest text-zinc-500 uppercase">Letzte Ergebnisse</h2>
-            <Link to="/history" className="text-xs text-zinc-600 hover:text-zinc-300 transition-colors">Alle →</Link>
+            <h2 className="font-display text-xs tracking-widest text-muted-foreground uppercase">Letzte Ergebnisse</h2>
+            <Link to="/history" className="text-xs text-muted-foreground hover:text-secondary transition-colors">Alle →</Link>
           </div>
           <div className="space-y-2">
             {recent.map(t => {
               const game = games.find(g => g.name === t.gameName) ?? null
               return (
                 <Link key={t.id} to={`/tournament/${t.id}`}
-                  className="flex items-center justify-between bg-surface border border-border rounded-lg px-5 py-3 hover:border-zinc-600 transition-colors">
+                  className="flex items-center justify-between bg-surface border border-border rounded-lg px-5 py-3 hover:border-border-strong transition-colors">
                   <div className="flex items-center gap-3">
                     <span>{game?.icon ?? '🎮'}</span>
-                    <span className="text-zinc-300">{t.gameName}</span>
-                    <span className="text-xs text-zinc-600">{fmtShort(t.format)}</span>
+                    <span className="text-secondary">{t.gameName}</span>
+                    <span className="text-xs text-muted-foreground">{fmtShort(t.format)}</span>
                   </div>
-                  {t.champion && <span className="text-yellow-400 text-sm">👑 {t.champion}</span>}
+                  {t.champion && <span className="text-primary text-sm">👑 {t.champion}</span>}
                 </Link>
               )
             })}
@@ -215,10 +215,10 @@ export default function Home() {
       )}
 
       <section>
-        <h2 className="font-gaming text-xs tracking-widest text-zinc-500 uppercase mb-3">😴 Schlaf-Defizit-Ranking</h2>
+        <h2 className="font-display text-xs tracking-widest text-muted-foreground uppercase mb-3">😴 Schlaf-Defizit-Ranking</h2>
         <div className="bg-card border border-border rounded-xl p-6">
           {sleepDeficit.length === 0 ? (
-            <div className="text-zinc-600 text-sm">Noch keine Timestamps vorhanden — schließt ein Turnier ab, um das Ranking zu starten.</div>
+            <div className="text-muted-foreground text-sm">Noch keine Timestamps vorhanden — schließt ein Turnier ab, um das Ranking zu starten.</div>
           ) : (
             <div className="space-y-1">
               {sleepDeficit.map((p, i) => {
@@ -226,11 +226,11 @@ export default function Home() {
                 return (
                   <div key={p.id} className="flex items-center gap-3 bg-surface border border-border rounded-lg px-4 py-3">
                     <span className="text-base">😴</span>
-                    <span className={`font-gaming font-bold w-5 text-right text-sm ${i === 0 ? 'text-blue-300' : 'text-zinc-600'}`}>{i + 1}</span>
-                    <span className="flex-1 font-semibold text-white">{p.name}</span>
-                    <span className="text-xs text-zinc-500 truncate max-w-[120px]">{p.latestGame}</span>
-                    <span className="text-xs font-gaming" style={{ color: clan?.color }}>[{p.clan}]</span>
-                    <span className="font-gaming font-bold text-blue-300 text-sm">{p.latestTime}</span>
+                    <span className={`font-display font-bold w-5 text-right text-sm ${i === 0 ? 'text-blue-300' : 'text-muted-foreground'}`}>{i + 1}</span>
+                    <span className="flex-1 font-semibold text-foreground">{p.name}</span>
+                    <span className="text-xs text-muted-foreground truncate max-w-[120px]">{p.latestGame}</span>
+                    <span className="text-xs font-display" style={{ color: clan?.color }}>[{p.clan}]</span>
+                    <span className="font-display font-bold text-blue-300 text-sm">{p.latestTime}</span>
                   </div>
                 )
               })}

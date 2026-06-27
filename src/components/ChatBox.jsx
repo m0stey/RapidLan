@@ -38,10 +38,10 @@ export default function ChatBox({ tournamentId }) {
         onClick={() => setOpen(v => !v)}
         className="w-full flex items-center justify-between text-left"
       >
-        <span className="font-gaming text-xs text-zinc-400 uppercase tracking-widest">
+        <span className="font-display text-xs text-secondary uppercase tracking-widest">
           💬 Trash-Talk Shoutbox
         </span>
-        <span className="text-zinc-600 text-xs">{open ? '▲' : '▼'}</span>
+        <span className="text-muted-foreground text-xs">{open ? '▲' : '▼'}</span>
       </button>
 
       {open && (
@@ -51,16 +51,16 @@ export default function ChatBox({ tournamentId }) {
             style={{ scrollbarWidth: 'thin' }}
           >
             {messages.length === 0 && (
-              <div className="text-zinc-700 text-xs text-center py-4">Noch niemand da. Sei der Erste!</div>
+              <div className="text-muted-foreground text-xs text-center py-4">Noch niemand da. Sei der Erste!</div>
             )}
             {messages.map(m => {
               const clanColor = CLANS[m.clan]?.color ?? '#71717a'
               return (
-                <div key={m.id} className="text-sm text-zinc-300 leading-snug">
-                  <span className="font-gaming text-xs mr-1" style={{ color: clanColor }}>
+                <div key={m.id} className="text-sm text-secondary leading-snug">
+                  <span className="font-display text-xs mr-1" style={{ color: clanColor }}>
                     [{m.clan || '?'}]
                   </span>
-                  <span className="font-semibold text-zinc-200">{m.senderName}:</span>{' '}
+                  <span className="font-semibold text-foreground">{m.senderName}:</span>{' '}
                   <span>{m.text}</span>
                 </div>
               )
@@ -73,7 +73,7 @@ export default function ChatBox({ tournamentId }) {
               <button
                 key={p}
                 onClick={() => handleSend(p)}
-                className="px-2 py-1 text-xs bg-zinc-800 hover:bg-zinc-700 border border-border rounded text-zinc-400 hover:text-zinc-200 transition-colors"
+                className="px-2 py-1 text-xs bg-card hover:bg-surface-2 border border-border rounded text-secondary hover:text-foreground transition-colors"
               >
                 {p}
               </button>
@@ -84,7 +84,7 @@ export default function ChatBox({ tournamentId }) {
             <select
               value={sender}
               onChange={e => changeSender(e.target.value)}
-              className="bg-card border border-border rounded px-2 py-1.5 text-xs text-zinc-300 font-semibold"
+              className="bg-card border border-border rounded px-2 py-1.5 text-xs text-secondary font-semibold"
             >
               {PLAYERS.map(p => (
                 <option key={p.id} value={p.id}>{p.name}</option>
@@ -97,11 +97,11 @@ export default function ChatBox({ tournamentId }) {
               onKeyDown={handleKey}
               placeholder="Schreib was..."
               maxLength={120}
-              className="flex-1 bg-card border border-border rounded px-3 py-1.5 text-sm text-zinc-200 placeholder-zinc-700 focus:outline-none focus:border-zinc-500"
+              className="flex-1 bg-card border border-border rounded px-3 py-1.5 text-sm text-foreground placeholder-zinc-700 focus:outline-none focus:border-border-strong"
             />
             <button
               onClick={() => handleSend()}
-              className="px-4 py-1.5 bg-zinc-700 hover:bg-zinc-600 text-zinc-200 text-xs font-gaming tracking-widest rounded transition-colors"
+              className="px-4 py-1.5 bg-surface-2 hover:bg-surface-2 text-foreground text-xs font-display tracking-widest rounded transition-colors"
             >
               SEND
             </button>
