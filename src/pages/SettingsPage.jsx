@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useScoring } from '../contexts/SettingsContext'
-import { DEFAULT_SCORING, GAMES, MULTIPLIER_OPTIONS } from '../config'
+import { useGames } from '../contexts/GamesContext'
+import { DEFAULT_SCORING, MULTIPLIER_OPTIONS } from '../config'
 
 // ── Stepper ────────────────────────────────────────────────────────────────
 function Stepper({ value, onChange, min = 0, max = 50 }) {
@@ -49,6 +50,7 @@ function Row({ label, desc, children }) {
 // ── Main page ──────────────────────────────────────────────────────────────
 export default function SettingsPage() {
   const { scoring: remote, saveScoring } = useScoring()
+  const { games } = useGames()
   const [local, setLocal]       = useState(remote)
   const [status, setStatus]     = useState(null) // 'saving' | 'saved'
   const pendingRef              = useRef(local)
@@ -109,7 +111,7 @@ export default function SettingsPage() {
   const partyPts    = Math.round(bracketChampBase * (local.gameMultipliers.party   ?? 1))
   const ffaWinnerPts = local.ffa[0] ?? 10
 
-  const gamesByType = GAMES.reduce((acc, g) => {
+  const gamesByType = games.reduce((acc, g) => {
     acc[g.type] = acc[g.type] ?? []
     acc[g.type].push(g.name)
     return acc

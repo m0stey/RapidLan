@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useTournaments } from '../hooks/useFirestore'
 import { deriveStats, deriveClanScore } from '../engine/stats'
 import { useScoring } from '../contexts/SettingsContext'
+import { useGames } from '../contexts/GamesContext'
 import PlayerCard from '../components/PlayerCard'
 import { PLAYERS, CLANS } from '../config'
 
@@ -74,7 +75,8 @@ function TeamDrawPanel({ players }) {
 export default function PlayersPage() {
   const { tournaments, loading } = useTournaments()
   const { scoring } = useScoring()
-  const { players } = deriveStats(tournaments, scoring)
+  const { games } = useGames()
+  const { players } = deriveStats(tournaments, scoring, games)
   const clanScore = deriveClanScore(players)
 
   const [sortKey, setSortKey]   = useState('points')

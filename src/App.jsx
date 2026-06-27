@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom'
 import { SettingsProvider } from './contexts/SettingsContext'
+import { GamesProvider } from './contexts/GamesContext'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 import TournamentPage from './pages/TournamentPage'
@@ -13,6 +14,7 @@ import BeamerPage from './pages/BeamerPage'
 export default function App() {
   return (
     <SettingsProvider>
+    <GamesProvider>
       <Routes>
         <Route path="/beamer" element={<BeamerPage />} />
         <Route path="/" element={<Layout />}>
@@ -26,6 +28,7 @@ export default function App() {
           <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Routes>
+    </GamesProvider>
     </SettingsProvider>
   )
 }

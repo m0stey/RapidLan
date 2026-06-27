@@ -1,9 +1,11 @@
-import { CLANS, getGame } from '../config'
+import { CLANS } from '../config'
+import { useGames } from '../contexts/GamesContext'
 
 export default function PlayerCard({ stats }) {
   const { name, clan, won, finals, points, played, winRate, bestGame } = stats
+  const { games }   = useGames()
   const clanConfig  = CLANS[clan]
-  const bestGameObj = bestGame ? getGame(bestGame) : null
+  const bestGameObj = bestGame ? (games.find(g => g.name === bestGame) ?? null) : null
 
   return (
     <div

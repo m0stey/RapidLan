@@ -3,9 +3,10 @@ import ClanWarBar from '../components/ClanWarBar'
 import { useTournaments } from '../hooks/useFirestore'
 import { deriveStats, deriveClanScore } from '../engine/stats'
 import { useScoring } from '../contexts/SettingsContext'
-import { getGame, CLANS, PLAYERS } from '../config'
+import { useGames } from '../contexts/GamesContext'
+import { CLANS, PLAYERS } from '../config'
 
-function buildGameStats(tournaments) {
+function buildGameStats(tournaments, games) {
   const stats = {}
   for (const t of tournaments.filter(t => t.status === 'done')) {
     const champId = t.format === 'ffa'
@@ -14,7 +15,7 @@ function buildGameStats(tournaments) {
     if (!champId) continue
     const champPlayer = PLAYERS.find(p => p.id === champId)
     if (!champPlayer) continue
-    const g = getGame(t.gameName)
+    const g = games.find(x => x.name === t.gameName) ?? null
     if (!stats[t.gameName]) stats[t.gameName] = { icon: g?.icon ?? '🎮', KKK: 0, AE: 0 }
     stats[t.gameName][champPlayer.clan] = (stats[t.gameName][champPlayer.clan] ?? 0) + 1
   }
@@ -24,9 +25,10 @@ function buildGameStats(tournaments) {
 export default function Home() {
   const { tournaments, loading } = useTournaments()
   const { scoring } = useScoring()
-  const { players, kings } = deriveStats(tournaments, scoring)
+  const { games } = useGames()
+  const { players, kings } = deriveStats(tournaments, scoring, games)
   const clanScore  = deriveClanScore(players)
-  const gameStats  = buildGameStats(tournaments)
+  const gameStats  = buildGameStats(tournaments, games)
 
   const active = tournaments.filter(t => t.status === 'active')
   const recent = tournaments.filter(t => t.status === 'done').slice(0, 5)
@@ -47,7 +49,7 @@ export default function Home() {
           <h2 className="font-gaming text-xs tracking-widest text-zinc-500 uppercase mb-3">Aktive Turniere</h2>
           <div className="space-y-2">
             {active.map(t => {
-              const game = getGame(t.gameName)
+              const game = games.find(g => g.name === t.gameName) ?? null
               return (
                 <Link key={t.id} to={`/tournament/${t.id}`}
                   className="flex items-center justify-between bg-card border border-border rounded-lg px-5 py-4 hover:border-zinc-500 transition-colors group">
@@ -101,7 +103,7 @@ export default function Home() {
           ) : (
             <div className="grid grid-cols-2 gap-2">
               {kingEntries.map(([game, k]) => {
-                const g    = getGame(game)
+                const g    = games.find(x => x.name === game) ?? null
                 const clan = CLANS[k.clan]
                 return (
                   <div key={game} className="bg-surface border border-border rounded-lg p-3">
@@ -124,7 +126,7 @@ export default function Home() {
           </div>
           <div className="space-y-2">
             {recent.map(t => {
-              const game = getGame(t.gameName)
+              const game = games.find(g => g.name === t.gameName) ?? null
               return (
                 <Link key={t.id} to={`/tournament/${t.id}`}
                   className="flex items-center justify-between bg-surface border border-border rounded-lg px-5 py-3 hover:border-zinc-600 transition-colors">

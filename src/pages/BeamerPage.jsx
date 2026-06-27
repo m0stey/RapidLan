@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react'
 import { useTournaments } from '../hooks/useFirestore'
 import { deriveStats, deriveClanScore } from '../engine/stats'
 import { useScoring } from '../contexts/SettingsContext'
-import { CLANS, getGame } from '../config'
+import { useGames } from '../contexts/GamesContext'
+import { CLANS } from '../config'
 import { roundLabel } from '../engine/bracket'
 
 const DURATION = 20000
@@ -74,7 +75,7 @@ function SlideRankings({ players }) {
   )
 }
 
-function SlideKings({ kings }) {
+function SlideKings({ kings, games }) {
   const entries = Object.entries(kings)
 
   return (
@@ -87,7 +88,7 @@ function SlideKings({ kings }) {
       ) : (
         <div className="flex-1 grid grid-cols-3 gap-5 max-w-4xl mx-auto w-full content-start">
           {entries.map(([game, k]) => {
-            const g    = getGame(game)
+            const g    = games.find(x => x.name === game) ?? null
             const clan = CLANS[k.clan]
             return (
               <div key={game} className="bg-zinc-900/80 rounded-xl p-6 text-center">
@@ -106,8 +107,8 @@ function SlideKings({ kings }) {
   )
 }
 
-function SlideActiveBracket({ tournament }) {
-  const game       = getGame(tournament.gameName)
+function SlideActiveBracket({ tournament, games }) {
+  const game       = games.find(g => g.name === tournament.gameName) ?? null
   const partById   = Object.fromEntries(tournament.participants.map(p => [p.id, p]))
 
   if (tournament.format === 'ffa') {
@@ -175,7 +176,8 @@ function SlideActiveBracket({ tournament }) {
 export default function BeamerPage() {
   const { tournaments, loading } = useTournaments()
   const { scoring }              = useScoring()
-  const { players, kings }       = deriveStats(tournaments, scoring)
+  const { games }                = useGames()
+  const { players, kings }       = deriveStats(tournaments, scoring, games)
   const clanScore                = deriveClanScore(players)
 
   const active = tournaments.filter(t => t.status === 'active')
@@ -246,8 +248,8 @@ export default function BeamerPage() {
       <div className="absolute inset-0 pt-16 pb-14 px-12 flex flex-col">
         {slide === 'clanwar'  && <SlideClanWar kkkScore={clanScore.KKK} aeScore={clanScore.AE} />}
         {slide === 'rankings' && <SlideRankings players={players} />}
-        {slide === 'kings'    && <SlideKings kings={kings} />}
-        {activeT              && <SlideActiveBracket tournament={activeT} />}
+        {slide === 'kings'    && <SlideKings kings={kings} games={games} />}
+        {activeT              && <SlideActiveBracket tournament={activeT} games={games} />}
       </div>
 
       {/* Dot navigation */}

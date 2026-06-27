@@ -3,11 +3,12 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useTournaments } from '../hooks/useFirestore'
 import BracketView from '../components/BracketView'
 import FFAEditor from '../components/FFAEditor'
-import { getGame, GAMES, PLAYERS, FORMATS, CLANS } from '../config'
+import { PLAYERS, FORMATS, CLANS } from '../config'
+import { useGames } from '../contexts/GamesContext'
 import { getChampion } from '../engine/bracket'
 
-function CreateForm({ onCreate }) {
-  const [gameName, setGameName] = useState(GAMES[0].name)
+function CreateForm({ onCreate, games }) {
+  const [gameName, setGameName] = useState(games[0]?.name ?? '')
   const [format, setFormat]     = useState('1v1')
   const [selected, setSelected] = useState(PLAYERS.map(p => p.id))
   const [saving, setSaving]     = useState(false)
@@ -38,7 +39,7 @@ function CreateForm({ onCreate }) {
       <div>
         <label className="block text-xs font-gaming text-zinc-500 uppercase tracking-widest mb-3">Spiel</label>
         <div className="grid grid-cols-2 gap-2">
-          {GAMES.map(g => (
+          {games.map(g => (
             <button key={g.name} type="button" onClick={() => setGameName(g.name)}
               className={`px-4 py-3 rounded-lg border text-left flex items-center gap-3 transition-colors
                 ${gameName === g.name
@@ -122,8 +123,8 @@ function CreateForm({ onCreate }) {
   )
 }
 
-function TournamentDetail({ tournament, recordToggle, updateFFARanking, finishTournament }) {
-  const game = getGame(tournament.gameName)
+function TournamentDetail({ tournament, recordToggle, updateFFARanking, finishTournament, games }) {
+  const game = games.find(g => g.name === tournament.gameName) ?? null
   const champion = tournament.format === 'ffa'
     ? tournament.ranking?.[0]
     : getChampion(tournament.bracket)
@@ -181,6 +182,7 @@ export default function TournamentPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { tournaments, loading, createTournament, recordToggle, updateFFARanking, finishTournament } = useTournaments()
+  const { games } = useGames()
   const [showCreate, setShowCreate] = useState(false)
 
   const tournament = id ? tournaments.find(t => t.id === id) : null
@@ -205,6 +207,7 @@ export default function TournamentPage() {
         recordToggle={recordToggle}
         updateFFARanking={updateFFARanking}
         finishTournament={finishTournament}
+        games={games}
       />
     )
   }
@@ -221,7 +224,7 @@ export default function TournamentPage() {
 
       {showCreate && (
         <div className="bg-card border border-border rounded-xl p-6">
-          <CreateForm onCreate={handleCreate} />
+          <CreateForm onCreate={handleCreate} games={games} />
         </div>
       )}
 
@@ -230,7 +233,7 @@ export default function TournamentPage() {
       ) : (
         <div className="space-y-2">
           {tournaments.map(t => {
-            const game = getGame(t.gameName)
+            const game = games.find(g => g.name === t.gameName) ?? null
             return (
               <button key={t.id} onClick={() => navigate(`/tournament/${t.id}`)}
                 className="w-full flex items-center justify-between bg-surface border border-border rounded-lg px-5 py-4 hover:border-zinc-500 transition-colors text-left group">
