@@ -69,15 +69,15 @@ function AddGameForm({ onAdd, existingNames }) {
       </div>
 
       {/* Type */}
-      <div className="flex gap-2">
+      <div className="grid grid-cols-4 gap-2">
         {GAME_TYPES.map(t => (
           <button key={t} type="button" onClick={() => setType(t)}
-            className={`flex-1 py-2.5 rounded-lg border text-xs font-gaming tracking-wide transition-colors flex flex-col items-center gap-1 min-w-0
+            className={`rounded-lg border transition-colors py-3 flex flex-col items-center gap-2
               ${type === t
-                ? 'border-sky-400 bg-sky-400/10 text-sky-300'
-                : 'border-border bg-surface text-zinc-500 hover:border-zinc-500 hover:text-zinc-300'}`}>
-            <span className="text-2xl leading-none">{TYPE_ICONS[t]}</span>
-            <span>{TYPE_LABELS[t]}</span>
+                ? 'border-sky-400 bg-sky-400/10'
+                : 'border-border bg-surface hover:border-zinc-500'}`}>
+            <span className="text-3xl leading-none block">{TYPE_ICONS[t]}</span>
+            <span className={`text-xs font-gaming tracking-wide ${type === t ? 'text-sky-300' : 'text-zinc-500'}`}>{TYPE_LABELS[t]}</span>
           </button>
         ))}
       </div>
@@ -141,7 +141,7 @@ export default function RosterPage() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
           {games.map(g => (
             <div key={g.name} className="bg-card border border-border rounded-lg px-4 py-3 flex items-center gap-3 group">
-              <span className="text-xl">{g.icon}</span>
+              <span className="text-2xl leading-none shrink-0">{g.icon}</span>
               <div className="flex-1 min-w-0">
                 <div className="font-semibold text-zinc-200 text-sm truncate">{g.name}</div>
                 <div className="text-xs text-zinc-600 mt-0.5 capitalize">{g.type}</div>
