@@ -1,4 +1,4 @@
-import { PLAYERS, GAMES, DEFAULT_SCORING } from '../config'
+import { PLAYERS, GAMES as DEFAULT_GAMES, DEFAULT_SCORING } from '../config'
 
 function bracketPlacements(t, scoring) {
   const { rounds } = t.bracket
@@ -35,8 +35,8 @@ function ffaPlacements(t, scoring) {
   return out
 }
 
-function getMultiplier(gameName, scoring) {
-  const game = GAMES.find(g => g.name === gameName)
+function getMultiplier(gameName, scoring, games) {
+  const game = games.find(g => g.name === gameName)
   if (!game) return 1
   return scoring.gameMultipliers?.[game.type] ?? 1
 }
@@ -46,7 +46,7 @@ function bracketChampionId(bracket) {
   return bracket.rounds[bracket.rounds.length - 1][0]?.winner ?? null
 }
 
-export function deriveStats(tournaments = [], scoring = DEFAULT_SCORING) {
+export function deriveStats(tournaments = [], scoring = DEFAULT_SCORING, games = DEFAULT_GAMES) {
   const base = {}
   PLAYERS.forEach(p => {
     base[p.id] = {
@@ -74,7 +74,7 @@ export function deriveStats(tournaments = [], scoring = DEFAULT_SCORING) {
 
   for (const t of done) {
     const pl         = t.format === 'ffa' ? ffaPlacements(t, scoring) : bracketPlacements(t, scoring)
-    const multiplier = getMultiplier(t.gameName, scoring)
+    const multiplier = getMultiplier(t.gameName, scoring, games)
     const champId    = t.format === 'ffa'
       ? (t.ranking?.[0] ?? null)
       : bracketChampionId(t.bracket)

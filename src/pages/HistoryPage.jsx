@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTournaments } from '../hooks/useFirestore'
-import { getGame, CLANS } from '../config'
+import { CLANS } from '../config'
+import { useGames } from '../contexts/GamesContext'
 import { getChampion } from '../engine/bracket'
 
 function BracketReadonly({ bracket, participants }) {
@@ -61,6 +62,7 @@ function BracketReadonly({ bracket, participants }) {
 
 export default function HistoryPage() {
   const { tournaments, loading, deleteTournament } = useTournaments()
+  const { games } = useGames()
   const [open, setOpen]         = useState(null)
   const [confirm, setConfirm]   = useState(null)
 
@@ -77,7 +79,7 @@ export default function HistoryPage() {
       ) : (
         <div className="space-y-2">
           {done.map(t => {
-            const game    = getGame(t.gameName)
+            const game    = games.find(g => g.name === t.gameName) ?? null
             const champId = t.format === 'ffa' ? t.ranking?.[0] : getChampion(t.bracket)
             const champ   = t.participants.find(p => p.id === champId)
             const clan    = champ ? CLANS[champ.clan] : null

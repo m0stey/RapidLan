@@ -2,7 +2,8 @@ import { Link, useParams } from 'react-router-dom'
 import { useTournaments } from '../hooks/useFirestore'
 import { deriveStats, deriveAngstgegner, deriveRival } from '../engine/stats'
 import { useScoring } from '../contexts/SettingsContext'
-import { CLANS, GAMES, getGame, getPlayer } from '../config'
+import { useGames } from '../contexts/GamesContext'
+import { CLANS, getPlayer } from '../config'
 
 function StatBox({ label, value, accent }) {
   return (
@@ -36,7 +37,8 @@ export default function PlayerProfilePage() {
   const player    = getPlayer(id)
   const { tournaments, loading } = useTournaments()
   const { scoring } = useScoring()
-  const { players, h2h } = deriveStats(tournaments, scoring)
+  const { games } = useGames()
+  const { players, h2h } = deriveStats(tournaments, scoring, games)
 
   if (loading) return <div className="text-zinc-600 text-sm">Lade…</div>
 
@@ -55,7 +57,7 @@ export default function PlayerProfilePage() {
 
   const formLast5 = myTournaments.slice(0, 5).map(t => tournamentResult(t, id))
 
-  const gameWins = GAMES.map(g => ({
+  const gameWins = games.map(g => ({
     ...g,
     wins: myTournaments.filter(t =>
       t.gameName === g.name && (
@@ -86,7 +88,7 @@ export default function PlayerProfilePage() {
           </div>
           {stats?.bestGame && (
             <div className="text-xs text-zinc-500 mt-2">
-              Stärkstes Spiel: {getGame(stats.bestGame)?.icon} {stats.bestGame}
+              Stärkstes Spiel: {games.find(g => g.name === stats.bestGame)?.icon} {stats.bestGame}
             </div>
           )}
           {formLast5.length > 0 && (
@@ -201,7 +203,7 @@ export default function PlayerProfilePage() {
           <h2 className="font-gaming text-xs tracking-widest uppercase text-zinc-500 mb-4">Turnierverlauf</h2>
           <div className="space-y-2">
             {myTournaments.map(t => {
-              const g      = getGame(t.gameName)
+              const g      = games.find(x => x.name === t.gameName) ?? null
               const result = tournamentResult(t, id)
 
               return (
