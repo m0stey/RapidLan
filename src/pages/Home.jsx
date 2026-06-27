@@ -3,13 +3,30 @@ import ClanWarBar from '../components/ClanWarBar'
 import { useTournaments } from '../hooks/useFirestore'
 import { deriveStats, deriveClanScore } from '../engine/stats'
 import { useScoring } from '../contexts/SettingsContext'
-import { getGame, CLANS } from '../config'
+import { getGame, CLANS, PLAYERS } from '../config'
+
+function buildGameStats(tournaments) {
+  const stats = {}
+  for (const t of tournaments.filter(t => t.status === 'done')) {
+    const champId = t.format === 'ffa'
+      ? t.ranking?.[0]
+      : t.bracket?.rounds?.[t.bracket.rounds.length - 1]?.[0]?.winner
+    if (!champId) continue
+    const champPlayer = PLAYERS.find(p => p.id === champId)
+    if (!champPlayer) continue
+    const g = getGame(t.gameName)
+    if (!stats[t.gameName]) stats[t.gameName] = { icon: g?.icon ?? '🎮', KKK: 0, AE: 0 }
+    stats[t.gameName][champPlayer.clan] = (stats[t.gameName][champPlayer.clan] ?? 0) + 1
+  }
+  return stats
+}
 
 export default function Home() {
   const { tournaments, loading } = useTournaments()
   const { scoring } = useScoring()
   const { players, kings } = deriveStats(tournaments, scoring)
-  const clanScore = deriveClanScore(players)
+  const clanScore  = deriveClanScore(players)
+  const gameStats  = buildGameStats(tournaments)
 
   const active = tournaments.filter(t => t.status === 'active')
   const recent = tournaments.filter(t => t.status === 'done').slice(0, 5)
@@ -25,7 +42,7 @@ export default function Home() {
         <p className="text-zinc-600 mt-2 tracking-wider text-sm">Velen · Season 2026</p>
       </div>
 
-      <ClanWarBar kkkScore={clanScore.KKK} aeScore={clanScore.AE} />
+      <ClanWarBar kkkScore={clanScore.KKK} aeScore={clanScore.AE} gameStats={gameStats} />
 
       {active.length > 0 && (
         <section>

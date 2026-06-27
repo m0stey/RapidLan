@@ -1,12 +1,12 @@
 import { Outlet, NavLink } from 'react-router-dom'
 
 const LINKS = [
-  { to: '/',           label: 'Home',          end: true  },
-  { to: '/tournament', label: 'Turniere',       end: false },
-  { to: '/players',    label: 'Spieler',        end: false },
-  { to: '/history',    label: 'Verlauf',        end: false },
-  { to: '/roster',     label: 'Roster',         end: false },
-  { to: '/settings',   label: '⚙ Einstellungen', end: false },
+  { to: '/',           label: 'Home',            end: true  },
+  { to: '/tournament', label: 'Turniere',         end: false },
+  { to: '/players',    label: 'Spieler',          end: false },
+  { to: '/history',    label: 'Verlauf',          end: false },
+  { to: '/roster',     label: 'Roster',           end: false },
+  { to: '/settings',   label: '⚙ Einstellungen',  end: false },
 ]
 
 export default function Layout() {
@@ -22,11 +22,15 @@ export default function Layout() {
           <NavLink to="/" className="font-gaming font-black text-base tracking-widest text-white select-none">
             RAPID<span className="text-sky-400">LAN</span>
           </NavLink>
-          <nav className="flex gap-1">
+          <nav className="flex gap-1 flex-1">
             {LINKS.map(({ to, label, end }) => (
               <NavLink key={to} to={to} end={end} className={linkClass}>{label}</NavLink>
             ))}
           </nav>
+          <NavLink to="/beamer"
+            className="px-3 py-1.5 font-gaming text-xs tracking-widest uppercase border border-zinc-700 text-zinc-500 hover:border-sky-400/50 hover:text-sky-400 rounded-lg transition-colors">
+            ⬛ Beamer
+          </NavLink>
         </div>
       </header>
       <main className="max-w-7xl mx-auto px-8 py-8">

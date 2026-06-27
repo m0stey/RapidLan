@@ -9,3 +9,4 @@ rapidlan-firebase-adminsdk-fbsvc-4a6d2d33e8.json
 *.node_modules
 *.log
 *.md
+/lovable*

@@ -11,6 +11,7 @@ function CreateForm({ onCreate }) {
   const [format, setFormat]     = useState('1v1')
   const [selected, setSelected] = useState(PLAYERS.map(p => p.id))
   const [saving, setSaving]     = useState(false)
+  const [error, setError]       = useState(null)
 
   function toggle(id) {
     setSelected(s => s.includes(id) ? s.filter(n => n !== id) : [...s, id])
@@ -20,10 +21,15 @@ function CreateForm({ onCreate }) {
     e.preventDefault()
     if (selected.length < 2 || saving) return
     setSaving(true)
-    const participants = PLAYERS.filter(p => selected.includes(p.id))
-      .map(p => ({ id: p.id, name: p.name, clan: p.clan }))
-    await onCreate(gameName, format, participants)
-    setSaving(false)
+    setError(null)
+    try {
+      const participants = PLAYERS.filter(p => selected.includes(p.id))
+        .map(p => ({ id: p.id, name: p.name, clan: p.clan }))
+      await onCreate(gameName, format, participants)
+    } catch (err) {
+      setError(err?.message ?? 'Firestore-Fehler — prüfe die Browser-Konsole.')
+      setSaving(false)
+    }
   }
 
   return (
@@ -101,6 +107,12 @@ function CreateForm({ onCreate }) {
             className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors">Keine</button>
         </div>
       </div>
+
+      {error && (
+        <div className="text-red-400 text-sm bg-red-400/10 border border-red-400/30 rounded-lg px-4 py-3">
+          {error}
+        </div>
+      )}
 
       <button type="submit" disabled={selected.length < 2 || saving}
         className="px-8 py-3 bg-sky-500 hover:bg-sky-400 disabled:bg-zinc-800 disabled:text-zinc-600 text-white font-gaming tracking-widest rounded-lg transition-colors text-sm">

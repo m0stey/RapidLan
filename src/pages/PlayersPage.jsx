@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTournaments } from '../hooks/useFirestore'
 import { deriveStats, deriveClanScore } from '../engine/stats'
 import { useScoring } from '../contexts/SettingsContext'
@@ -6,22 +7,79 @@ import PlayerCard from '../components/PlayerCard'
 import { PLAYERS, CLANS } from '../config'
 
 const SORT_OPTS = [
-  { key: 'points',      label: 'Punkte'    },
-  { key: 'won',         label: 'Siege'     },
-  { key: 'finals',      label: 'Finals'    },
-  { key: 'winRate',     label: 'Win %'     },
-  { key: 'matchWins',   label: 'Match-W'   },
-  { key: 'played',      label: 'Gespielt'  },
+  { key: 'points',    label: 'Punkte'   },
+  { key: 'won',       label: 'Siege'    },
+  { key: 'finals',    label: 'Finals'   },
+  { key: 'winRate',   label: 'Win %'    },
+  { key: 'matchWins', label: 'Match-W'  },
+  { key: 'played',    label: 'Gespielt' },
 ]
+
+function shuffle(arr) {
+  const a = [...arr]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
+function TeamDrawPanel({ players }) {
+  const [teams, setTeams] = useState(null)
+
+  function draw() {
+    const shuffled = shuffle(players)
+    const half     = Math.ceil(shuffled.length / 2)
+    setTeams([shuffled.slice(0, half), shuffled.slice(half)])
+  }
+
+  return (
+    <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="font-gaming text-xs tracking-widest uppercase text-zinc-500">Zufällige Teams</h2>
+        <button onClick={draw}
+          className="px-4 py-2 border border-sky-400/40 text-sky-400 font-gaming text-xs tracking-widest rounded-lg hover:bg-sky-400/10 transition-colors">
+          {teams ? '↺ NEU WÜRFELN' : '🎲 WÜRFELN'}
+        </button>
+      </div>
+
+      {teams && (
+        <div className="grid grid-cols-2 gap-4">
+          {teams.map((team, ti) => {
+            const color = ti === 0 ? '#38bdf8' : '#fb923c'
+            return (
+              <div key={ti} className="rounded-xl border p-4" style={{ borderColor: `${color}30`, background: `${color}06` }}>
+                <div className="font-gaming text-xs tracking-widest mb-3" style={{ color }}>TEAM {ti + 1}</div>
+                <div className="space-y-1.5">
+                  {team.map(p => {
+                    const clan = CLANS[p.clan]
+                    return (
+                      <div key={p.id} className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: clan.color }} />
+                        <span className="text-sm font-semibold text-white">{p.name}</span>
+                        <span className="text-xs font-gaming ml-auto" style={{ color: clan.color }}>[{p.clan}]</span>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
 
 export default function PlayersPage() {
   const { tournaments, loading } = useTournaments()
   const { scoring } = useScoring()
-  const { players, kings } = deriveStats(tournaments, scoring)
+  const { players } = deriveStats(tournaments, scoring)
   const clanScore = deriveClanScore(players)
 
-  const [sortKey, setSortKey] = useState('points')
-  const [view, setView]       = useState('cards') // 'cards' | 'table'
+  const [sortKey, setSortKey]   = useState('points')
+  const [view, setView]         = useState('cards')
+  const [showTeams, setShowTeams] = useState(false)
 
   function sorted(arr) {
     return [...arr].sort((a, b) => b[sortKey] - a[sortKey] || b.points - a.points)
@@ -37,6 +95,13 @@ export default function PlayersPage() {
       <div className="flex items-center justify-between flex-wrap gap-4">
         <h1 className="font-gaming text-2xl font-black text-white tracking-widest">SPIELER</h1>
         <div className="flex gap-2 flex-wrap">
+          <button onClick={() => setShowTeams(v => !v)}
+            className={`px-3 py-1.5 rounded-lg border text-xs font-gaming tracking-wider transition-colors
+              ${showTeams
+                ? 'border-sky-400/60 bg-sky-400/10 text-sky-400'
+                : 'border-border text-zinc-500 hover:text-zinc-300 hover:border-zinc-600'}`}>
+            🎲 Teams
+          </button>
           <div className="flex gap-1 bg-surface border border-border rounded-lg p-1">
             {SORT_OPTS.map(o => (
               <button key={o.key} onClick={() => setSortKey(o.key)}
@@ -58,11 +123,13 @@ export default function PlayersPage() {
         </div>
       </div>
 
+      {showTeams && <TeamDrawPanel players={PLAYERS} />}
+
       {/* Clan comparison */}
       <div className="grid grid-cols-2 gap-4">
         {['KKK', 'AE'].map(tag => {
           const clan = CLANS[tag]
-          const cps = players.filter(p => p.clan === tag)
+          const cps  = players.filter(p => p.clan === tag)
           const wins = cps.reduce((s, p) => s + p.won, 0)
           return (
             <div key={tag} className="bg-card rounded-xl p-5 border" style={{ borderColor: `${clan.color}30` }}>
@@ -88,7 +155,11 @@ export default function PlayersPage() {
                 {CLANS[tag].name} [{tag}]
               </h2>
               <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                {list.map(s => <PlayerCard key={s.id} stats={s} />)}
+                {list.map(s => (
+                  <Link key={s.id} to={`/players/${s.id}`} className="block hover:scale-[1.01] transition-transform">
+                    <PlayerCard stats={s} />
+                  </Link>
+                ))}
               </div>
             </section>
           ))}
@@ -117,7 +188,10 @@ export default function PlayersPage() {
                       <div className="flex items-center gap-3">
                         <span className="text-zinc-600 font-gaming w-4 text-right">{i + 1}</span>
                         <span className="w-2 h-2 rounded-sm" style={{ background: clan?.color }} />
-                        <span className="font-semibold text-white">{p.name}</span>
+                        <Link to={`/players/${p.id}`}
+                          className="font-semibold text-white hover:text-sky-400 transition-colors">
+                          {p.name}
+                        </Link>
                         <span className="text-xs font-gaming" style={{ color: clan?.color }}>[{p.clan}]</span>
                       </div>
                     </td>

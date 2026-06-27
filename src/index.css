@@ -7,3 +7,8 @@ body {
   color: #E4E4E7;
   font-family: 'Rajdhani', sans-serif;
 }
+
+@keyframes beamerProgress {
+  from { width: 0% }
+  to   { width: 100% }
+}
