@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { useTournaments } from '../hooks/useFirestore'
-import { deriveStats } from '../engine/stats'
+import { deriveStats, deriveAngstgegner, deriveRival } from '../engine/stats'
 import { useScoring } from '../contexts/SettingsContext'
 import { CLANS, GAMES, getGame, getPlayer } from '../config'
 
@@ -13,12 +13,30 @@ function StatBox({ label, value, accent }) {
   )
 }
 
+function tournamentResult(t, id) {
+  const isChamp = t.format === 'ffa' ? t.ranking?.[0] === id : t.champion === id
+  if (isChamp) return 'win'
+  const isFinal = t.format === 'ffa'
+    ? t.ranking?.[1] === id
+    : (() => {
+      const fm = t.bracket?.rounds?.[t.bracket.rounds.length - 1]?.[0]
+      return fm && (fm.a === id || fm.b === id) && fm.winner !== id
+    })()
+  return isFinal ? 'final' : 'loss'
+}
+
+function FormDot({ result }) {
+  if (result === 'win')   return <span title="Champion"      className="w-4 h-4 rounded-full bg-yellow-400 inline-block" />
+  if (result === 'final') return <span title="Finalist"      className="w-4 h-4 rounded-full bg-zinc-400  inline-block" />
+  return                         <span title="Ausgeschieden" className="w-4 h-4 rounded-full bg-red-600   inline-block" />
+}
+
 export default function PlayerProfilePage() {
   const { id }    = useParams()
   const player    = getPlayer(id)
   const { tournaments, loading } = useTournaments()
   const { scoring } = useScoring()
-  const { players }  = deriveStats(tournaments, scoring)
+  const { players, h2h } = deriveStats(tournaments, scoring)
 
   if (loading) return <div className="text-zinc-600 text-sm">Lade…</div>
 
@@ -35,6 +53,8 @@ export default function PlayerProfilePage() {
     .filter(t => t.status === 'done' && t.participants.some(p => p.id === id))
     .slice(0, 20)
 
+  const formLast5 = myTournaments.slice(0, 5).map(t => tournamentResult(t, id))
+
   const gameWins = GAMES.map(g => ({
     ...g,
     wins: myTournaments.filter(t =>
@@ -44,6 +64,9 @@ export default function PlayerProfilePage() {
     ).length,
     played: myTournaments.filter(t => t.gameName === g.name).length,
   })).filter(g => g.played > 0)
+
+  const angstgegner = deriveAngstgegner(id, h2h, players)
+  const rival       = deriveRival(id, h2h, players)
 
   return (
     <div className="space-y-8 max-w-4xl">
@@ -66,6 +89,12 @@ export default function PlayerProfilePage() {
               Stärkstes Spiel: {getGame(stats.bestGame)?.icon} {stats.bestGame}
             </div>
           )}
+          {formLast5.length > 0 && (
+            <div className="flex items-center gap-1.5 mt-3">
+              <span className="text-xs text-zinc-600 mr-1">Form</span>
+              {formLast5.map((r, i) => <FormDot key={i} result={r} />)}
+            </div>
+          )}
         </div>
         {stats?.won > 0 && (
           <div className="ml-auto text-center">
@@ -85,6 +114,60 @@ export default function PlayerProfilePage() {
         <StatBox label="Match-W"  value={stats?.matchWins ?? 0}  />
         <StatBox label="Gespielt" value={stats?.played ?? 0}     accent="text-zinc-400" />
       </div>
+
+      {/* Angstgegner + Ewiger Rivale */}
+      {(angstgegner || rival) && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          {angstgegner && (() => {
+            const oppClan = CLANS[angstgegner.clan]
+            return (
+              <div className="bg-card border border-border rounded-xl px-5 py-4">
+                <div className="text-zinc-600 text-xs uppercase tracking-widest mb-3">Angstgegner</div>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center font-gaming text-lg font-black text-white shrink-0"
+                    style={{ background: `${oppClan.color}25`, border: `1.5px solid ${oppClan.color}60` }}>
+                    {angstgegner.name[0]}
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-gaming font-bold text-white">{angstgegner.name}</div>
+                    <div className="text-xs mt-0.5" style={{ color: oppClan.color }}>[{angstgegner.clan}]</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-gaming font-bold text-red-400 text-lg">
+                      {angstgegner.playerWins}–{angstgegner.oppWins}
+                    </div>
+                    <div className="text-xs text-zinc-600">{angstgegner.total} Duelle</div>
+                  </div>
+                </div>
+              </div>
+            )
+          })()}
+          {rival && (() => {
+            const rivalClan = CLANS[rival.clan]
+            return (
+              <div className="bg-card border border-border rounded-xl px-5 py-4">
+                <div className="text-zinc-600 text-xs uppercase tracking-widest mb-3">Ewiger Rivale</div>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center font-gaming text-lg font-black text-white shrink-0"
+                    style={{ background: `${rivalClan.color}25`, border: `1.5px solid ${rivalClan.color}60` }}>
+                    {rival.name[0]}
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-gaming font-bold text-white">{rival.name}</div>
+                    <div className="text-xs mt-0.5" style={{ color: rivalClan.color }}>[{rival.clan}]</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-gaming font-bold text-sky-400 text-lg">
+                      {rival.playerWins}–{rival.oppWins}
+                    </div>
+                    <div className="text-xs text-zinc-600">{rival.total} Duelle</div>
+                  </div>
+                </div>
+              </div>
+            )
+          })()}
+        </div>
+      )}
 
       {/* Per-game breakdown */}
       {gameWins.length > 0 && (
@@ -118,28 +201,21 @@ export default function PlayerProfilePage() {
           <h2 className="font-gaming text-xs tracking-widest uppercase text-zinc-500 mb-4">Turnierverlauf</h2>
           <div className="space-y-2">
             {myTournaments.map(t => {
-              const g       = getGame(t.gameName)
-              const isChamp = t.format === 'ffa' ? t.ranking?.[0] === id : t.champion === id
-              const isFinal = !isChamp && (
-                t.format === 'ffa'
-                  ? t.ranking?.[1] === id
-                  : (() => {
-                    const fm = t.bracket?.rounds?.[t.bracket.rounds.length - 1]?.[0]
-                    return fm && (fm.a === id || fm.b === id) && fm.winner !== id
-                  })()
-              )
+              const g      = getGame(t.gameName)
+              const result = tournamentResult(t, id)
 
               return (
                 <Link key={t.id} to={`/tournament/${t.id}`}
                   className="flex items-center gap-4 bg-surface border border-border rounded-lg px-5 py-3 hover:border-zinc-600 transition-colors">
+                  <FormDot result={result} />
                   <span className="text-xl">{g?.icon ?? '🎮'}</span>
                   <div className="flex-1">
                     <span className="font-semibold text-white">{t.gameName}</span>
                     <span className="text-xs text-zinc-600 ml-3">{t.format === 'ffa' ? 'FFA' : 'Bracket'}</span>
                   </div>
-                  {isChamp  && <span className="text-yellow-400 font-gaming text-xs tracking-widest">👑 CHAMPION</span>}
-                  {isFinal  && <span className="text-zinc-400 font-gaming text-xs tracking-widest">FINALTEILNAHME</span>}
-                  {!isChamp && !isFinal && <span className="text-zinc-700 text-xs font-gaming">Teilgenommen</span>}
+                  {result === 'win'   && <span className="text-yellow-400 font-gaming text-xs tracking-widest">👑 CHAMPION</span>}
+                  {result === 'final' && <span className="text-zinc-400  font-gaming text-xs tracking-widest">FINALTEILNAHME</span>}
+                  {result === 'loss'  && <span className="text-zinc-700  text-xs font-gaming">Teilgenommen</span>}
                 </Link>
               )
             })}
