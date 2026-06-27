@@ -6,6 +6,22 @@ import {
 import { db } from '../firebase'
 import { createBracket, toggleWinner, getChampion } from '../engine/bracket'
 
+// Firestore forbids nested arrays, so bracket.rounds ([[…],[…]]) is stored as
+// a map {"0":[…],"1":[…]} and restored to an array-of-arrays on read.
+function serializeBracket(bracket) {
+  const rounds = {}
+  bracket.rounds.forEach((round, i) => { rounds[String(i)] = round })
+  return { ...bracket, rounds }
+}
+
+function deserializeBracket(bracket) {
+  if (!bracket) return bracket
+  const rounds = Object.keys(bracket.rounds)
+    .sort((a, b) => Number(a) - Number(b))
+    .map(k => bracket.rounds[k])
+  return { ...bracket, rounds }
+}
+
 export function useTournaments() {
   const [tournaments, setTournaments] = useState([])
   const [loading, setLoading]         = useState(true)
@@ -16,7 +32,11 @@ export function useTournaments() {
     const unsub = onSnapshot(
       q,
       snap => {
-        setTournaments(snap.docs.map(d => ({ id: d.id, ...d.data() })))
+        setTournaments(snap.docs.map(d => {
+          const data = d.data()
+          if (data.bracket) data.bracket = deserializeBracket(data.bracket)
+          return { id: d.id, ...data }
+        }))
         setLoading(false)
       },
       err => { setError(err.message); setLoading(false) },
@@ -34,7 +54,7 @@ export function useTournaments() {
     if (format === 'ffa') {
       base.ranking = participants.map(p => p.id)
     } else {
-      base.bracket = createBracket(participants)
+      base.bracket = serializeBracket(createBracket(participants))
     }
     const ref = await addDoc(collection(db, 'tournaments'), base)
     return ref
@@ -44,7 +64,7 @@ export function useTournaments() {
     const updatedBracket = toggleWinner(tournament.bracket, roundIdx, matchIdx, playerId)
     const champion = getChampion(updatedBracket)
     await updateDoc(doc(db, 'tournaments', tournament.id), {
-      bracket: updatedBracket,
+      bracket: serializeBracket(updatedBracket),
       ...(champion ? { pendingChampion: champion } : { pendingChampion: null }),
     })
   }, [])
