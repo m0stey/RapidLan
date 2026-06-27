@@ -3,11 +3,15 @@ export function PageHero({ kicker, title, description, icon: Icon, accent = 'pri
     accent === 'kkk' ? 'text-kkk' :
     accent === 'ae'  ? 'text-ae'  : 'text-primary'
 
+  const iconGlow =
+    accent === 'kkk' ? 'shadow-glow-kkk' :
+    accent === 'ae'  ? 'shadow-glow-ae'  : 'shadow-glow-sm'
+
   return (
     <section className="mb-8 flex flex-col gap-4 border-b border-border pb-6 sm:mb-10 sm:flex-row sm:items-end sm:justify-between sm:pb-8">
       <div className="flex items-start gap-4">
         {Icon && (
-          <div className={`mt-1 rounded-sm border border-border bg-card p-3 ${accentClass}`}>
+          <div className={`mt-1 rounded-lg border border-border bg-card p-3 transition-shadow duration-300 ease-smooth ${accentClass} ${iconGlow}`}>
             <Icon className="size-7" strokeWidth={1.5} />
           </div>
         )}

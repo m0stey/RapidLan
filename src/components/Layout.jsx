@@ -22,7 +22,7 @@ function AppSidebar({ collapsed }) {
     <aside className={`flex flex-col border-r border-border bg-card shrink-0 transition-all duration-300 ease-out ${collapsed ? 'w-14' : 'w-56'}`}>
       {/* Logo */}
       <div className="flex h-[57px] items-center gap-2.5 overflow-hidden border-b border-border px-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-sm bg-primary font-display text-lg text-primary-foreground select-none">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary font-display text-lg text-primary-foreground shadow-glow-sm select-none">
           R
         </div>
         {!collapsed && (
@@ -45,9 +45,9 @@ function AppSidebar({ collapsed }) {
             end={end}
             title={collapsed ? label : undefined}
             className={({ isActive }) =>
-              `flex items-center gap-3 rounded-sm px-2 py-2 text-[11px] font-mono font-bold uppercase tracking-widest transition-colors ${
+              `flex items-center gap-3 rounded-md px-2 py-2 text-[11px] font-mono font-bold uppercase tracking-widest transition-all duration-300 ease-smooth ${
                 isActive
-                  ? 'border-l-2 border-primary bg-surface-2 pl-1.5 text-foreground'
+                  ? 'border-l-2 border-primary bg-surface-2 pl-1.5 text-foreground shadow-glow-sm'
                   : 'text-muted-foreground hover:bg-surface-2 hover:text-foreground'
               }`
             }
@@ -63,7 +63,7 @@ function AppSidebar({ collapsed }) {
         <Link
           to="/beamer"
           title={collapsed ? 'Beamer' : undefined}
-          className="flex items-center gap-3 rounded-sm px-2 py-2 text-[11px] font-mono font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:bg-surface-2 hover:text-primary"
+          className="flex items-center gap-3 rounded-md px-2 py-2 text-[11px] font-mono font-bold uppercase tracking-widest text-muted-foreground transition-all duration-300 ease-smooth hover:bg-surface-2 hover:text-primary"
         >
           <Tv className="size-4 shrink-0" />
           {!collapsed && <span>Beamer</span>}
@@ -103,7 +103,7 @@ function ClanWarHeader({ collapsed, onToggle }) {
           type="button"
           onClick={onToggle}
           title={collapsed ? 'Sidebar öffnen' : 'Sidebar schließen'}
-          className="shrink-0 rounded-sm p-1.5 text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
+          className="shrink-0 rounded-md p-1.5 text-muted-foreground transition-all duration-300 ease-smooth hover:bg-surface-2 hover:text-foreground"
         >
           {collapsed
             ? <PanelLeftOpen className="size-4" />
@@ -115,7 +115,7 @@ function ClanWarHeader({ collapsed, onToggle }) {
         <div className="flex flex-1 items-center justify-center gap-3 sm:gap-5">
           <div className="flex flex-col items-end leading-none">
             <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-kkk">KKK</span>
-            <span className={`font-mono text-3xl font-bold tabular-nums transition-opacity ${leading === 'KKK' ? 'text-foreground' : 'text-foreground/40'}`}>
+            <span className={`font-mono text-3xl font-bold tabular-nums transition-all duration-300 ease-smooth ${leading === 'KKK' ? 'text-kkk text-glow-kkk' : 'text-foreground/40'}`}>
               {String(kkkScore).padStart(2, '0')}
             </span>
           </div>
@@ -131,7 +131,7 @@ function ClanWarHeader({ collapsed, onToggle }) {
 
           <div className="flex flex-col items-start leading-none">
             <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-ae">AE</span>
-            <span className={`font-mono text-3xl font-bold tabular-nums transition-opacity ${leading === 'AE' ? 'text-foreground' : 'text-foreground/40'}`}>
+            <span className={`font-mono text-3xl font-bold tabular-nums transition-all duration-300 ease-smooth ${leading === 'AE' ? 'text-ae text-glow-ae' : 'text-foreground/40'}`}>
               {String(aeScore).padStart(2, '0')}
             </span>
           </div>

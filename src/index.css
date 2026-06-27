@@ -4,18 +4,105 @@
 
 @layer base {
   * {
-    border-color: rgba(255, 255, 255, 0.10);
+    border-color: rgba(255, 255, 255, 0.08);
   }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
   body {
-    background-color: #16161f;
-    color: #f4f4f8;
+    position: relative;
+    min-height: 100vh;
+    background-color: #0d0d13;
+    color: #f5f3ef;
     font-family: 'Inter', system-ui, sans-serif;
     font-feature-settings: "ss01", "cv11";
+    /* Retro: warm top glow + faint vector grid, fixed so it reads like a backdrop */
+    background-image:
+      radial-gradient(ellipse 90% 55% at 50% -8%, rgba(255, 122, 26, 0.10), transparent 62%),
+      radial-gradient(ellipse 70% 50% at 88% 4%, rgba(90, 166, 255, 0.06), transparent 60%),
+      linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 46px 46px, 46px 46px;
+    background-attachment: fixed;
   }
+
+  /* Subtle CRT scanlines — sits above the backdrop, never blocks interaction */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    mix-blend-mode: overlay;
+    opacity: 0.5;
+  }
+
+  /* Keep app content above the scanline layer */
+  #root {
+    position: relative;
+    z-index: 1;
+  }
+
   h1, h2, h3, h4 {
     font-family: 'Anton', sans-serif;
     letter-spacing: -0.01em;
   }
+
+  /* Smooth, consistent motion for interactive chrome */
+  a, button {
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@layer utilities {
+  /* Animated retro sweep for the warm glow on hero surfaces */
+  .retro-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+  .retro-sheen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 0%,
+      rgba(255, 122, 26, 0.05) 45%,
+      rgba(255, 122, 26, 0.12) 50%,
+      rgba(255, 122, 26, 0.05) 55%,
+      transparent 100%
+    );
+    background-size: 280% 100%;
+    background-position: 120% 0;
+    animation: retroSheen 9s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .text-glow {
+    text-shadow: 0 0 22px rgba(255, 122, 26, 0.45);
+  }
+  .text-glow-kkk {
+    text-shadow: 0 0 22px rgba(90, 166, 255, 0.5);
+  }
+  .text-glow-ae {
+    text-shadow: 0 0 22px rgba(255, 77, 109, 0.5);
+  }
+}
+
+@keyframes retroSheen {
+  0%   { background-position: 120% 0 }
+  60%  { background-position: -120% 0 }
+  100% { background-position: -120% 0 }
 }
 
 @keyframes beamerProgress {
@@ -54,10 +141,10 @@
 
 /* Clan theme switching via data attribute on <html> */
 :root {
-  --clan-primary: #60a5fa;   /* KKK blue (default) */
+  --clan-primary: #5aa6ff;   /* KKK blue (default) */
 }
 html[data-clan="AE"] {
-  --clan-primary: #f43f5e;   /* AE red/rose */
+  --clan-primary: #ff4d6d;   /* AE red/rose */
 }
 html[data-clan="tie"] {
   --clan-primary: #a78bfa;   /* neutral purple */

@@ -2,14 +2,14 @@ const cn = (...args) => args.filter(Boolean).join(' ')
 
 export function Panel({ children, className, accent }) {
   const accentBorder =
-    accent === 'kkk'     ? 'before:bg-kkk' :
-    accent === 'ae'      ? 'before:bg-ae' :
-    accent === 'primary' ? 'before:bg-primary' : ''
+    accent === 'kkk'     ? 'before:bg-kkk before:shadow-glow-kkk' :
+    accent === 'ae'      ? 'before:bg-ae before:shadow-glow-ae' :
+    accent === 'primary' ? 'before:bg-primary before:shadow-glow-sm' : ''
 
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-sm border border-border bg-card transition-colors",
+        'relative overflow-hidden rounded-lg border border-border bg-card shadow-panel transition-all duration-300 ease-smooth',
         accent && `before:absolute before:left-0 before:top-0 before:h-full before:w-[3px] before:content-[''] ${accentBorder}`,
         className,
       )}
@@ -34,7 +34,12 @@ export function PanelBody({ children, className }) {
 
 export function StatNumber({ value, unit, label, accent, size = 'lg' }) {
   const sizeMap  = { sm: 'text-xl', md: 'text-3xl', lg: 'text-5xl', xl: 'text-7xl' }
-  const colorMap = { kkk: 'text-kkk', ae: 'text-ae', primary: 'text-primary', muted: 'text-muted-foreground' }
+  const colorMap = {
+    kkk:     'text-kkk text-glow-kkk',
+    ae:      'text-ae text-glow-ae',
+    primary: 'text-primary text-glow',
+    muted:   'text-muted-foreground',
+  }
   return (
     <div className="flex flex-col items-start leading-none">
       {label && (
