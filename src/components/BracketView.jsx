@@ -4,7 +4,7 @@ import Confetti from './Confetti'
 import { roundLabel, getChampion } from '../engine/bracket'
 import { getPlayer, CLANS } from '../config'
 
-export default function BracketView({ tournament, onToggle, onFinish }) {
+export default function BracketView({ tournament, onToggle, onFinish, nemesisPairs }) {
   const { bracket, status, participants } = tournament
   const { rounds } = bracket
   const champion = getChampion(bracket)
@@ -76,6 +76,7 @@ export default function BracketView({ tournament, onToggle, onFinish }) {
                   onToggle={onToggle}
                   isEditable={status === 'active'}
                   partById={partById}
+                  nemesisPairs={nemesisPairs}
                 />
               ))}
             </div>

@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { useTournaments } from '../hooks/useFirestore'
+import { useTournaments, useDrinks } from '../hooks/useFirestore'
 import { deriveStats, deriveClanScore } from '../engine/stats'
 import { useScoring } from '../contexts/SettingsContext'
 import { useGames } from '../contexts/GamesContext'
@@ -23,6 +23,128 @@ function shuffle(arr) {
     [a[i], a[j]] = [a[j], a[i]]
   }
   return a
+}
+
+function DrinkTracker() {
+  const { drinks, addDrink, resetPlayer, resetAll } = useDrinks()
+  const allIds = PLAYERS.map(p => p.id)
+
+  return (
+    <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="font-gaming text-xs tracking-widest uppercase text-zinc-500">
+          ☕ Koffein &amp; 🍺 Promille-Tracker
+        </h2>
+        <button onClick={() => resetAll(allIds)}
+          className="px-3 py-1.5 border border-border text-zinc-500 font-gaming text-xs tracking-widest rounded-lg hover:text-zinc-300 hover:border-zinc-600 transition-colors">
+          Reset alle
+        </button>
+      </div>
+
+      <div className="space-y-2">
+        {['KKK', 'AE'].map(tag => {
+          const clan = CLANS[tag]
+          const clanPlayers = PLAYERS.filter(p => p.clan === tag)
+          return (
+            <div key={tag}>
+              <div className="text-[10px] font-gaming tracking-widest mb-2 uppercase" style={{ color: clan.color }}>
+                {clan.tag}
+              </div>
+              <div className="grid grid-cols-1 gap-1">
+                {clanPlayers.map(p => {
+                  const d = drinks[p.id] ?? { koffein: 0, promille: 0 }
+                  return (
+                    <div key={p.id} className="flex items-center gap-3 bg-surface border border-border rounded-lg px-4 py-2">
+                      <span className="flex-1 text-sm font-semibold text-white min-w-0">{p.name}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-zinc-500">☕</span>
+                        <span className="font-gaming text-amber-400 w-5 text-center text-sm">{d.koffein}</span>
+                        <button onClick={() => addDrink(p.id, 'koffein')}
+                          className="px-2 py-0.5 rounded border border-amber-400/30 text-amber-400 text-xs hover:bg-amber-400/10 transition-colors">
+                          +
+                        </button>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-zinc-500">🍺</span>
+                        <span className="font-gaming text-orange-400 w-5 text-center text-sm">{d.promille}</span>
+                        <button onClick={() => addDrink(p.id, 'promille')}
+                          className="px-2 py-0.5 rounded border border-orange-400/30 text-orange-400 text-xs hover:bg-orange-400/10 transition-colors">
+                          +
+                        </button>
+                      </div>
+                      <button onClick={() => resetPlayer(p.id)}
+                        className="text-zinc-700 hover:text-zinc-400 text-xs ml-1 transition-colors" title="Reset">
+                        ✕
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function PutzRoulette() {
+  const [result, setResult] = useState(null)
+  const [spinning, setSpinning] = useState(false)
+  const [displayName, setDisplayName] = useState('')
+  const intervalRef = useRef(null)
+
+  function spin() {
+    if (spinning) return
+    setSpinning(true)
+    setResult(null)
+    let ticks = 0
+    const total = 25 + Math.floor(Math.random() * 15)
+    intervalRef.current = setInterval(() => {
+      const rnd = PLAYERS[Math.floor(Math.random() * PLAYERS.length)]
+      setDisplayName(rnd.name)
+      ticks++
+      if (ticks >= total) {
+        clearInterval(intervalRef.current)
+        const winner = PLAYERS[Math.floor(Math.random() * PLAYERS.length)]
+        setDisplayName(winner.name)
+        setResult(winner)
+        setSpinning(false)
+      }
+    }, 80)
+  }
+
+  useEffect(() => () => clearInterval(intervalRef.current), [])
+
+  return (
+    <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+      <h2 className="font-gaming text-xs tracking-widest uppercase text-zinc-500">🧹 Putz-Roulette</h2>
+      <div className="flex items-center gap-6">
+        <button onClick={spin} disabled={spinning}
+          className="px-5 py-2.5 border border-sky-400/40 text-sky-400 font-gaming text-xs tracking-widest rounded-lg hover:bg-sky-400/10 disabled:opacity-40 transition-colors whitespace-nowrap">
+          {spinning ? 'DREHT…' : '🎰 WÜRFELN'}
+        </button>
+        {(spinning || result) && (
+          <div className="flex-1 text-center">
+            <div className={`font-gaming text-2xl font-black tracking-widest transition-all
+              ${result ? 'text-yellow-400' : 'text-zinc-400'}`}>
+              {displayName || '?'}
+            </div>
+            {result && (
+              <div className="text-xs mt-1" style={{ color: CLANS[result.clan]?.color }}>
+                muss den Müll rausbringen! 🗑️
+              </div>
+            )}
+          </div>
+        )}
+        {!spinning && !result && (
+          <div className="flex-1 text-center text-zinc-700 text-sm font-gaming tracking-widest">
+            Wer putzt nach der LAN?
+          </div>
+        )}
+      </div>
+    </div>
+  )
 }
 
 function TeamDrawPanel({ players }) {
@@ -79,9 +201,11 @@ export default function PlayersPage() {
   const { players } = deriveStats(tournaments, scoring, games)
   const clanScore = deriveClanScore(players)
 
-  const [sortKey, setSortKey]   = useState('points')
-  const [view, setView]         = useState('cards')
+  const [sortKey, setSortKey]     = useState('points')
+  const [view, setView]           = useState('cards')
   const [showTeams, setShowTeams] = useState(false)
+  const [showDrinks, setShowDrinks] = useState(false)
+  const [showPutz, setShowPutz]   = useState(false)
 
   function sorted(arr) {
     return [...arr].sort((a, b) => b[sortKey] - a[sortKey] || b.points - a.points)
@@ -103,6 +227,20 @@ export default function PlayersPage() {
                 ? 'border-sky-400/60 bg-sky-400/10 text-sky-400'
                 : 'border-border text-zinc-500 hover:text-zinc-300 hover:border-zinc-600'}`}>
             🎲 Teams
+          </button>
+          <button onClick={() => setShowDrinks(v => !v)}
+            className={`px-3 py-1.5 rounded-lg border text-xs font-gaming tracking-wider transition-colors
+              ${showDrinks
+                ? 'border-amber-400/60 bg-amber-400/10 text-amber-400'
+                : 'border-border text-zinc-500 hover:text-zinc-300 hover:border-zinc-600'}`}>
+            ☕ Drinks
+          </button>
+          <button onClick={() => setShowPutz(v => !v)}
+            className={`px-3 py-1.5 rounded-lg border text-xs font-gaming tracking-wider transition-colors
+              ${showPutz
+                ? 'border-green-400/60 bg-green-400/10 text-green-400'
+                : 'border-border text-zinc-500 hover:text-zinc-300 hover:border-zinc-600'}`}>
+            🧹 Putz
           </button>
           <div className="flex gap-1 bg-surface border border-border rounded-lg p-1">
             {SORT_OPTS.map(o => (
@@ -126,6 +264,8 @@ export default function PlayersPage() {
       </div>
 
       {showTeams && <TeamDrawPanel players={PLAYERS} />}
+      {showDrinks && <DrinkTracker />}
+      {showPutz && <PutzRoulette />}
 
       {/* Clan comparison */}
       <div className="grid grid-cols-2 gap-4">

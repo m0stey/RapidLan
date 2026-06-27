@@ -48,15 +48,22 @@ function Slot({ pid, isWinner, isBye, canClick, onClick, partById }) {
   )
 }
 
-export default function MatchCard({ match, roundIdx, matchIdx, onToggle, isEditable, partById }) {
+export default function MatchCard({ match, roundIdx, matchIdx, onToggle, isEditable, partById, nemesisPairs }) {
   const { a, b, winner } = match
   const isDone  = !!winner
   const canEdit = isEditable && !!a && !!b
+  const isNemesisMatch = nemesisPairs && a && b &&
+    (nemesisPairs.has(`${a}-${b}`) || nemesisPairs.has(`${b}-${a}`))
 
   return (
     <div className={`bg-surface border rounded-lg overflow-hidden min-w-[200px] transition-colors
-      ${canEdit ? 'border-border hover:border-zinc-500' : 'border-zinc-800'}
+      ${isNemesisMatch ? 'border-red-500/60' : canEdit ? 'border-border hover:border-zinc-500' : 'border-zinc-800'}
     `}>
+      {isNemesisMatch && (
+        <div className="px-3 py-1 bg-red-500/10 border-b border-red-500/30 text-red-400 text-[10px] font-gaming tracking-widest text-center">
+          ⚔️ ANGSTGEGNER-MATCH
+        </div>
+      )}
       <Slot
         pid={a}
         isWinner={isDone ? winner === a : undefined}

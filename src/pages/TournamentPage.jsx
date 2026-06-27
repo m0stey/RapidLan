@@ -1,11 +1,13 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useTournaments } from '../hooks/useFirestore'
 import BracketView from '../components/BracketView'
 import FFAEditor from '../components/FFAEditor'
 import { PLAYERS, FORMATS, CLANS, isTeamFormat, getTeamSize } from '../config'
 import { useGames } from '../contexts/GamesContext'
+import { useScoring } from '../contexts/SettingsContext'
 import { getChampion } from '../engine/bracket'
+import { deriveStats, deriveAngstgegner } from '../engine/stats'
 
 // ── Team builder ─────────────────────────────────────────────────────────────
 
@@ -293,7 +295,7 @@ function SalzBarometer({ tournament, onVote }) {
 
 // ── TournamentDetail ──────────────────────────────────────────────────────────
 
-function TournamentDetail({ tournament, recordToggle, updateFFARanking, finishTournament, voteSalz, games }) {
+function TournamentDetail({ tournament, recordToggle, updateFFARanking, finishTournament, voteSalz, games, nemesisPairs }) {
   const game   = games.find(g => g.name === tournament.gameName) ?? null
   const isTeam = isTeamFormat(tournament.format)
 
@@ -349,6 +351,7 @@ function TournamentDetail({ tournament, recordToggle, updateFFARanking, finishTo
           tournament={tournament}
           onToggle={(rIdx, mIdx, pid) => recordToggle(tournament, rIdx, mIdx, pid)}
           onFinish={() => finishTournament(tournament)}
+          nemesisPairs={nemesisPairs}
         />
       )}
 
@@ -364,9 +367,21 @@ export default function TournamentPage() {
   const navigate = useNavigate()
   const { tournaments, loading, createTournament, recordToggle, updateFFARanking, finishTournament, voteSalz } = useTournaments()
   const { games } = useGames()
+  const { scoring } = useScoring()
   const [showCreate, setShowCreate] = useState(false)
 
   const tournament = id ? tournaments.find(t => t.id === id) : null
+
+  // Build a set of nemesis pairs (a-b) from historical h2h data
+  const nemesisPairs = useMemo(() => {
+    const { players, h2h } = deriveStats(tournaments, scoring, games)
+    const pairs = new Set()
+    for (const p of players) {
+      const ag = deriveAngstgegner(p.id, h2h, players)
+      if (ag) pairs.add(`${p.id}-${ag.id}`)
+    }
+    return pairs
+  }, [tournaments, scoring, games])
 
   async function handleCreate(gameName, format, participants) {
     const ref = await createTournament(gameName, format, participants)
@@ -390,6 +405,7 @@ export default function TournamentPage() {
         finishTournament={finishTournament}
         voteSalz={voteSalz}
         games={games}
+        nemesisPairs={nemesisPairs}
       />
     )
   }

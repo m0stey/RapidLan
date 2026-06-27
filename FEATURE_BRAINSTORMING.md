@@ -46,7 +46,7 @@ Separate Route `/beamer` — für den großen Bildschirm während der LAN. Kein 
 - [ ] **Schlaf-Defizit-Ranking** — Trackt anhand Match-Timestamps, wer am längsten durchmacht.
 - [ ] **Comeback-Rating** — Wer dreht nach hohem Rückstand die meisten Spiele noch? *(braucht Score-Daten pro Match — nicht getrackt)*
 - [ ] **Die Tilted-Kurve** — Prozentualer Leistungsabfall nach Niederlage in Spiel 1 eines Best-of-3. *(braucht Score-Daten pro Match — nicht getrackt)*
-- [ ] **Nemesis-Radar** — Dashboard-Warnung vor Match-Beginn: "Achtung, dein Angstgegner!"
+- [x] **Nemesis-Radar** — Dashboard-Warnung vor Match-Beginn: "Achtung, dein Angstgegner!" ✅ **Erledigt** — ⚔️ ANGSTGEGNER-MATCH-Banner auf Bracket-Karten, wenn ein Spieler gegen seinen statistischen Angstgegner antritt
 
 ---
 
@@ -74,8 +74,8 @@ Vorsichtig rantasten — witzig, aber nicht verletzend.
 - [ ] **Velen-Coins Wettsystem** — Jeder startet mit 100 Coins, kann vor Matches auf KKK oder AE setzen.
 - [ ] **Wheel of Punishment** — Digitales Glücksrad auf dem Beamer für Verlierer.
 - [ ] **Clan-Verräter-Modus** — Geheimes Feature: temporär Punkte für den feindlichen Clan sammeln.
-- [ ] **Koffein- & Promille-Tracker** — Ein Tap pro Energy-Drink oder Bier.
-- [ ] **Putz-Roulette** — Nach der LAN lost die App aus, wer den Müll rausbringt.
+- [x] **Koffein- & Promille-Tracker** — Ein Tap pro Energy-Drink oder Bier. ✅ **Erledigt** — ☕/🍺 Counter pro Spieler auf der Spieler-Seite, Firestore-synchronisiert, Reset pro Spieler oder alle
+- [x] **Putz-Roulette** — Nach der LAN lost die App aus, wer den Müll rausbringt. ✅ **Erledigt** — 🧹 animiertes Roulette auf der Spieler-Seite, scrollt durch alle Namen und stoppt dramatisch
 
 ---
 

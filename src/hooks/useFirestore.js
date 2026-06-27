@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import {
-  collection, onSnapshot, addDoc, updateDoc,
+  collection, onSnapshot, addDoc, updateDoc, setDoc,
   doc, serverTimestamp, orderBy, query, increment,
 } from 'firebase/firestore'
 import { db } from '../firebase'
@@ -104,4 +104,31 @@ export function useTournaments() {
     deleteTournament,
     voteSalz,
   }
+}
+
+// drinks[playerId] = { koffein: N, promille: N } stored in settings/drinks
+export function useDrinks() {
+  const [drinks, setDrinks] = useState({})
+
+  useEffect(() => {
+    const unsub = onSnapshot(doc(db, 'settings', 'drinks'), snap => {
+      setDrinks(snap.exists() ? snap.data() : {})
+    })
+    return unsub
+  }, [])
+
+  const addDrink = useCallback(async (playerId, type) => {
+    await setDoc(doc(db, 'settings', 'drinks'), { [playerId]: { [type]: increment(1) } }, { merge: true })
+  }, [])
+
+  const resetPlayer = useCallback(async (playerId) => {
+    await setDoc(doc(db, 'settings', 'drinks'), { [playerId]: { koffein: 0, promille: 0 } }, { merge: true })
+  }, [])
+
+  const resetAll = useCallback(async (playerIds) => {
+    const data = Object.fromEntries(playerIds.map(id => [id, { koffein: 0, promille: 0 }]))
+    await setDoc(doc(db, 'settings', 'drinks'), data, { merge: true })
+  }, [])
+
+  return { drinks, addDrink, resetPlayer, resetAll }
 }
