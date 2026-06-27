@@ -1,13 +1,11 @@
 import { useState } from 'react'
-import { setDoc, doc, increment } from 'firebase/firestore'
-import { db } from '../firebase'
 import { useTournaments } from '../hooks/useFirestore'
 import { useCoins } from '../hooks/useCoins'
 import { PLAYERS, CLANS } from '../config'
 
 export default function CoinsPage() {
   const { tournaments } = useTournaments()
-  const { balances, bets, settleBets, getBalance } = useCoins()
+  const { balances, bets, settleBets, getBalance, giveCoinsTo } = useCoins()
 
   const [adminPlayer, setAdminPlayer] = useState(PLAYERS[0].id)
   const [adminAmount, setAdminAmount] = useState(10)
@@ -24,7 +22,7 @@ export default function CoinsPage() {
 
   async function giveCoins() {
     if (!adminAmount || adminAmount <= 0) return
-    await setDoc(doc(db, 'settings', 'coins'), { [adminPlayer]: increment(Number(adminAmount)) }, { merge: true })
+    await giveCoinsTo(adminPlayer, Number(adminAmount))
     setAdminMsg(`+${adminAmount} Coins an ${adminPlayer} vergeben.`)
     setTimeout(() => setAdminMsg(null), 3000)
   }

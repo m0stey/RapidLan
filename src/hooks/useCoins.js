@@ -72,5 +72,10 @@ export function useCoins() {
     }
   }, [bets])
 
-  return { balances, bets, placeBet, settleBets, getBalance, getPlayerBet }
+  const giveCoinsTo = useCallback(async (playerId, amount) => {
+    const current = balances[playerId] ?? DEFAULT_BALANCE
+    await setDoc(doc(db, 'settings', 'coins'), { [playerId]: current + amount }, { merge: true })
+  }, [balances])
+
+  return { balances, bets, placeBet, settleBets, getBalance, getPlayerBet, giveCoinsTo }
 }

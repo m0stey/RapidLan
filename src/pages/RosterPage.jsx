@@ -72,11 +72,11 @@ function AddGameForm({ onAdd, existingNames }) {
       <div className="flex gap-2">
         {GAME_TYPES.map(t => (
           <button key={t} type="button" onClick={() => setType(t)}
-            className={`flex-1 py-2.5 rounded-lg border text-xs font-gaming tracking-wide transition-colors flex flex-col items-center gap-0.5
+            className={`flex-1 py-2.5 rounded-lg border text-xs font-gaming tracking-wide transition-colors flex flex-col items-center gap-1 min-w-0
               ${type === t
                 ? 'border-sky-400 bg-sky-400/10 text-sky-300'
                 : 'border-border bg-surface text-zinc-500 hover:border-zinc-500 hover:text-zinc-300'}`}>
-            <span className="text-base">{TYPE_ICONS[t]}</span>
+            <span className="text-2xl leading-none">{TYPE_ICONS[t]}</span>
             <span>{TYPE_LABELS[t]}</span>
           </button>
         ))}
