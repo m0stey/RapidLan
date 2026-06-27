@@ -6,16 +6,16 @@ Geordnete Ideensammlung. Prio-Reihenfolge von oben nach unten innerhalb jeder Ka
 
 ## Bugs (zuerst fixen)
 
-- [ ] **Tournament-Erstellung hängt** — Button wechselt auf "Wird erstellt..." aber es passiert nichts danach. Reproduzierbar auf localhost und auf rapidlan.web.app. Vermutlich Firestore-Write-Fehler → Browser-Console checken.
+- [x] **Tournament-Erstellung hängt** — Button wechselt auf "Wird erstellt..." aber es passiert nichts danach. ✅ **Behoben**
 
 ---
 
-## Quick Wins (nächste Session)
+## Quick Wins
 
 - [ ] **Spieler hinzufügen/entfernen via UI** — derzeit nur über `src/config/index.js`. Roster-Seite mit Firestore-Unterstützung ausbauen.
-- [ ] **Spiele via UI verwalten** — Spiele hinzufügen/löschen ohne Code-Änderung. Custom PNG-Icons über Spielname laden (z.B. `public/games/counter-strike.png`).
+- [x] **Spiele via UI verwalten** — Spiele hinzufügen/löschen ohne Code-Änderung. ✅ **Erledigt** (Roster-Seite)
 - [ ] **Custom Teamgrößen** — Statt nur 1v1 und FFA auch 2v2, 3v3, 5v5 usw. unterstützen. Teilnehmer = Teams mit `memberIds[]`.
-- [ ] **Zufalls-Team-Generator** — Ein Klick würfelt faire durchgemischte Teams aus dem Spielerpool für Fun-Games.
+- [x] **Zufalls-Team-Generator** — Ein Klick würfelt faire durchgemischte Teams aus dem Spielerpool für Fun-Games. ✅ **Erledigt** (/players → 🎲 Teams)
 
 ---
 
@@ -23,29 +23,29 @@ Geordnete Ideensammlung. Prio-Reihenfolge von oben nach unten innerhalb jeder Ka
 
 Separate Route `/beamer` — für den großen Bildschirm während der LAN. Kein Nav-Header.
 
-- [ ] **Auto-Rotator** — Wechselt automatisch alle 20 Sekunden zwischen Turnierbaum, Gesamtrangliste und Stats-Übersicht.
-- [ ] **Echtzeit-Flash** — Kurze Animation/Highlight, wenn auf einem anderen Gerät ein Ergebnis eingetragen wird (via Firestore onSnapshot).
-- [ ] **Match-Alert** — Große Vollbild-Einblendung, sobald ein Finale startet oder ein Turnier abgeschlossen wird.
-- [ ] **Live-Ticker-Laufband** — Laufschrift am unteren Rand (z.B. "Mobsi rasiert in Counter-Strike").
+- [x] **Auto-Rotator** — Wechselt automatisch alle 20 Sekunden zwischen Turnierbaum, Gesamtrangliste und Stats-Übersicht. ✅ **Erledigt**
+- [x] **Echtzeit-Flash** — Kurze Animation/Highlight, wenn auf einem anderen Gerät ein Ergebnis eingetragen wird (via Firestore onSnapshot). ✅ **Erledigt** — weißer Overlay-Flash bei Bracket-Änderung
+- [x] **Match-Alert** — Große Vollbild-Einblendung, sobald ein Turnier abgeschlossen wird. ✅ **Erledigt** — Champion-Overlay mit Clan-Farbe, 6 Sek. sichtbar, per Klick/ESC schließbar
+- [x] **Live-Ticker-Laufband** — Laufschrift am unteren Rand. ✅ **Erledigt** — scrollt Champions + Clan-Punktestand
 
 ---
 
 ## Spieler-Profile
 
-- [ ] **Individuelle Spielerseiten** — `/players/:id` mit eigener Seite pro Spieler (Formkurve, H2H-Stats, Badges, Lieblingsspiel).
-- [ ] **Formkurve** — Letzte 5 Matches als farbige Kreise im Profil (grün = Sieg, rot = Niederlage).
-- [ ] **Angstgegner-Anzeige** — Zeigt jedem Spieler, gegen wen er statistisch die geringste Win-Rate hat.
-- [ ] **Ewige Rivalen** — Automatisch berechnetes häufigstes Direktduell inkl. H2H-Score (z.B. Kim vs. Tobi 3–2).
-- [ ] **Duo-Synergie** — Welche zwei Spieler haben als Team die höchste Win-Rate (auch Clan-übergreifend)?
+- [x] **Individuelle Spielerseiten** — `/players/:id` mit eigener Seite pro Spieler. ✅ **Erledigt**
+- [x] **Formkurve** — Letzte 5 Matches als farbige Kreise im Profil. ✅ **Erledigt**
+- [x] **Angstgegner-Anzeige** — Zeigt jedem Spieler, gegen wen er statistisch die geringste Win-Rate hat. ✅ **Erledigt**
+- [x] **Ewige Rivalen** — Automatisch berechnetes häufigstes Direktduell inkl. H2H-Score. ✅ **Erledigt**
+- [x] **Duo-Synergie** — Welche zwei Spieler haben als Team die höchste FFA-Top-3-Rate? ✅ **Erledigt** — zeigt besten FFA-Partner ab 2 gemeinsamen Top-3-Platzierungen
 
 ---
 
 ## Statistik-Zentrum
 
-- [ ] **Secret Elo-Rating** — Übergreifendes, game-unabhängiges Matchmaking-Rating → beweist am Ende den wahren LAN-Gott mathematisch.
+- [x] **Secret Elo-Rating** — Übergreifendes Matchmaking-Rating aus allen Bracket-Matches + FFA-Paarvergleichen. ✅ **Erledigt** — K=32, Start 1000, sichtbar im Spielerprofil + Home-Dashboard als Elo-Ranking
 - [ ] **Schlaf-Defizit-Ranking** — Trackt anhand Match-Timestamps, wer am längsten durchmacht.
-- [ ] **Comeback-Rating** — Wer dreht nach hohem Rückstand die meisten Spiele noch?
-- [ ] **Die Tilted-Kurve** — Prozentualer Leistungsabfall eines Spielers, nachdem er Match 1 eines Best-of-3 verloren hat.
+- [ ] **Comeback-Rating** — Wer dreht nach hohem Rückstand die meisten Spiele noch? *(braucht Score-Daten pro Match — nicht getrackt)*
+- [ ] **Die Tilted-Kurve** — Prozentualer Leistungsabfall nach Niederlage in Spiel 1 eines Best-of-3. *(braucht Score-Daten pro Match — nicht getrackt)*
 - [ ] **Nemesis-Radar** — Dashboard-Warnung vor Match-Beginn: "Achtung, dein Angstgegner!"
 
 ---
@@ -54,42 +54,42 @@ Separate Route `/beamer` — für den großen Bildschirm während der LAN. Kein 
 
 Vorsichtig rantasten — witzig, aber nicht verletzend.
 
-- [ ] **Rampage** — Aktuell höchste aktive Siegesserie.
-- [ ] **Choker des Tages** — Hat eine hohe Führung (z.B. 4:1 in Rocket League) noch verspielt.
+- [x] **Rampage** — Aktuell höchste aktive Siegesserie. ✅ **Erledigt** — 🔥 RAMPAGE ×N Badge im Spielerprofil ab 2 aufeinanderfolgenden Siegen
+- [ ] **Choker des Tages** — Hat eine hohe Führung (z.B. 4:1 in Rocket League) noch verspielt. *(braucht Score-Daten)*
 - [ ] **Carry-Monster** — Höchste Win-Rate in Teamspielen trotz ständig wechselnder Mates.
-- [ ] **Bot-Modus** — Im Gewinner-Team die schlechtesten individuellen Stats.
-- [ ] **Die Mauer** — Meiste Spiele ohne Gegentor (Rocket League / FIFA).
-- [ ] **Last Second Hero** — Sieg in der Overtime oder in der allerletzten Sekunde.
-- [ ] **Friendly Fire King** — Meiste Teamkills in CS.
+- [ ] **Bot-Modus** — Im Gewinner-Team die schlechtesten individuellen Stats. *(braucht Score-Daten)*
+- [ ] **Die Mauer** — Meiste Spiele ohne Gegentor (Rocket League / FIFA). *(braucht Score-Daten)*
+- [ ] **Last Second Hero** — Sieg in der Overtime oder in der allerletzten Sekunde. *(braucht Score-Daten)*
+- [ ] **Friendly Fire King** — Meiste Teamkills in CS. *(braucht Score-Daten)*
 - [ ] **Der LAN-Schamane** — Verrückteste Comebacks initiiert.
-- [ ] **Der Schmutz-Sieger** — Gewinnt das Match, hat aber mit Abstand die schlechtesten Stats.
+- [ ] **Der Schmutz-Sieger** — Gewinnt das Match, hat aber mit Abstand die schlechtesten Stats. *(braucht Score-Daten)*
 
 ---
 
 ## Interaktive LAN-Features
 
-- [ ] **Salz-Barometer** — Nach jedem Match ein Voting-Button: "War das Spiel salzig?" → generiert die "Träne von Velen".
+- [x] **Salz-Barometer** — Voting-Button "War das Spiel salzig?" auf jeder Turnierseite → Träne von Velen auf der Startseite. ✅ **Erledigt** — 🌶️ Button auf Turnierdetail-Seite, Gesamt + salzigstes Turnier auf Home
 - [ ] **Anonymes MVP-Voting** — Nach großen Turnieren Abstimmung (eigener Clan gesperrt).
 - [ ] **Live-Chat / Trash-Talk-Shoutbox** — Anonymes, kleines Chat-Modul unter dem Turnierbaum für schnellen Flame.
-- [ ] **Velen-Coins Wettsystem** — Jeder startet mit 100 Coins, kann vor Matches auf KKK oder AE setzen. Täglich ein kleines Plus. Coins auch durch LAN-Arbeit (Spülmaschine ausräumen o.ä.) verdienen.
-- [ ] **Wheel of Punishment** — Digitales Glücksrad auf dem Beamer für Verlierer: "Getränke holen", "Maus invertieren", "Runde aussetzen" usw.
-- [ ] **Clan-Verräter-Modus** — Geheimes Feature: für die Dauer eines Fun-Games temporär Punkte für den feindlichen Clan sammeln.
-- [ ] **Koffein- & Promille-Tracker** — Ein Tap pro Energy-Drink oder Bier, berechnet fiktiven Pegel und warnt sarkastisch vor Leistungsabfall. (Ersetzt das Whiteboard mit Bierstrichliste.)
-- [ ] **Putz-Roulette** — Nach der LAN lost die App aus, wer den Müll rausbringt oder saugt.
+- [ ] **Velen-Coins Wettsystem** — Jeder startet mit 100 Coins, kann vor Matches auf KKK oder AE setzen.
+- [ ] **Wheel of Punishment** — Digitales Glücksrad auf dem Beamer für Verlierer.
+- [ ] **Clan-Verräter-Modus** — Geheimes Feature: temporär Punkte für den feindlichen Clan sammeln.
+- [ ] **Koffein- & Promille-Tracker** — Ein Tap pro Energy-Drink oder Bier.
+- [ ] **Putz-Roulette** — Nach der LAN lost die App aus, wer den Müll rausbringt.
 
 ---
 
 ## Technische Verbesserungen
 
-- [ ] **Clan-Theme-Umschalter** — App-Akzentfarbe wechselt automatisch je nach führendem Clan (KKK-Blau vs. AE-Orange).
+- [x] **Clan-Theme-Umschalter** — App-Akzentfarbe wechselt automatisch je nach führendem Clan. ✅ **Erledigt** — `data-clan` auf `<html>`, CSS-Custom-Properties `--clan-primary` wechseln zwischen KKK-Blau, AE-Rot, Neutral-Lila
 - [ ] **Admin-PIN-Sperre** — 4-stelliger Code im Client zum Schutz vor versehentlichen/trolligen Eingaben.
 - [ ] **CI/CD** — GitHub Action → `npx firebase deploy` bei Push auf `main`.
-- [ ] **JSON-Export/Import** — Backup einer ganzen Saison als JSON.
+- [x] **JSON-Export** — Backup einer ganzen Saison als JSON. ✅ **Erledigt** — auf Einstellungsseite, downloadet `rapidlan-DATUM.json`
 
 ---
 
 ## Notizen / Offene Fragen
 
 - **Mobile:** Wir hängen eh den ganzen Tag vorm PC — Mobile-Ausbau ist Low-Prio. Evtl. nur witzig als Ping-Funktion ("Kim, du bist dran / hol Bier").
-- **Livetracking Matchstats:** Schwer ohne konstanten manuellen Input. Badges/Stats, die einzelne Match-Stats (Kills, Damage) brauchen, sind abhängig davon.
-- **Spielicons:** Aktuelle Emoji-Icons sind suboptimal. Custom PNGs über Spielname (z.B. `public/games/rocket-league.png`) wären besser — evtl. automatisch über API ziehen.
+- **Livetracking Matchstats:** Schwer ohne konstanten manuellen Input. Badges/Stats, die einzelne Match-Stats (Kills, Damage) brauchen, sind abhängig davon. Diese Items sind mit *(braucht Score-Daten)* markiert.
+- **Spielicons:** Aktuelle Emoji-Icons sind suboptimal. Custom PNGs über Spielname (z.B. `public/games/rocket-league.png`) wären besser.

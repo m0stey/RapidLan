@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useTournaments } from '../hooks/useFirestore'
 import { deriveStats, deriveClanScore } from '../engine/stats'
 import { useScoring } from '../contexts/SettingsContext'
@@ -173,6 +173,60 @@ function SlideActiveBracket({ tournament, games }) {
   )
 }
 
+function MatchAlert({ alert, onDismiss }) {
+  const clan = CLANS[alert.clan]
+  useEffect(() => {
+    const t = setTimeout(onDismiss, 6000)
+    return () => clearTimeout(t)
+  }, [onDismiss])
+
+  return (
+    <div
+      className="absolute inset-0 z-50 flex items-center justify-center cursor-pointer"
+      style={{ background: `${clan?.color ?? '#000'}18` }}
+      onClick={onDismiss}
+    >
+      <div className="animate-match-alert text-center space-y-6 px-16">
+        <div className="font-gaming text-xl tracking-[0.5em] text-zinc-500 uppercase">Turnier abgeschlossen</div>
+        <div className="text-8xl">👑</div>
+        <div
+          className="font-gaming font-black tracking-widest"
+          style={{ fontSize: '7rem', color: clan?.color ?? '#facc15', lineHeight: 1 }}
+        >
+          {alert.champion}
+        </div>
+        <div className="font-gaming text-2xl text-zinc-400 tracking-widest">
+          gewinnt {alert.gameName}
+        </div>
+        <div className="font-gaming text-sm tracking-widest mt-4" style={{ color: clan?.color }}>
+          [{alert.clan}] · {clan?.name}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Ticker({ tournaments, clanScore }) {
+  const recent = tournaments.filter(t => t.status === 'done').slice(0, 12)
+  if (recent.length === 0) return null
+
+  const parts = [
+    ...recent.map(t => `👑 ${t.champion} gewinnt ${t.gameName}`),
+    `KKK ${clanScore.KKK} Punkte`,
+    `AE ${clanScore.AE} Punkte`,
+    `RapidLan Velen · Season 2026`,
+  ]
+  const text = parts.join('   ·   ')
+
+  return (
+    <div className="absolute bottom-12 left-0 right-0 overflow-hidden h-7 z-30 border-t border-zinc-900">
+      <div className="animate-ticker whitespace-nowrap font-gaming text-xs text-zinc-600 tracking-widest py-1 px-4">
+        {text}
+      </div>
+    </div>
+  )
+}
+
 export default function BeamerPage() {
   const { tournaments, loading } = useTournaments()
   const { scoring }              = useScoring()
@@ -189,8 +243,43 @@ export default function BeamerPage() {
     Object.keys(kings).length > 0 ? 'kings' : null,
   ].filter(Boolean)
 
-  const [idx, setIdx] = useState(0)
-  const [animKey, setAnimKey] = useState(0)
+  const [idx, setIdx]           = useState(0)
+  const [animKey, setAnimKey]   = useState(0)
+  const [flashKey, setFlashKey] = useState(null)   // non-null = show flash
+  const [matchAlert, setMatchAlert] = useState(null)
+
+  // Track previous tournament state for Echtzeit-Flash and Match-Alert
+  const prevHash      = useRef(null)
+  const prevStatusMap = useRef(null)
+
+  useEffect(() => {
+    if (loading) return
+
+    const statusMap = Object.fromEntries(tournaments.map(t => [t.id, t.status]))
+
+    // Match-Alert: tournament just finished
+    if (prevStatusMap.current) {
+      for (const t of tournaments) {
+        if (prevStatusMap.current[t.id] === 'active' && t.status === 'done' && t.champion) {
+          const champPart = t.participants.find(p => p.id === t.champion)
+          setMatchAlert({ gameName: t.gameName, champion: t.champion, clan: champPart?.clan ?? null })
+          break
+        }
+      }
+    }
+    prevStatusMap.current = statusMap
+
+    // Echtzeit-Flash: any active bracket/ranking changed
+    const hash = JSON.stringify(
+      tournaments
+        .filter(t => t.status === 'active')
+        .map(t => ({ id: t.id, rounds: t.bracket?.rounds, ranking: t.ranking }))
+    )
+    if (prevHash.current !== null && prevHash.current !== hash) {
+      setFlashKey(k => (k ?? 0) + 1)
+    }
+    prevHash.current = hash
+  }, [tournaments, loading])
 
   const total = slides.length
 
@@ -212,6 +301,7 @@ export default function BeamerPage() {
     const handler = e => {
       if (e.key === 'ArrowRight' || e.key === ' ') advance(1)
       if (e.key === 'ArrowLeft')  advance(-1)
+      if (e.key === 'Escape')     setMatchAlert(null)
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
@@ -233,8 +323,22 @@ export default function BeamerPage() {
   return (
     <div
       className="min-h-screen bg-black font-gaming text-white select-none cursor-pointer relative overflow-hidden"
-      onClick={() => advance(1)}
+      onClick={() => !matchAlert && advance(1)}
     >
+      {/* Echtzeit-Flash overlay */}
+      {flashKey !== null && (
+        <div
+          key={flashKey}
+          className="absolute inset-0 z-40 pointer-events-none animate-beamer-flash"
+          style={{ background: 'rgba(255,255,255,0.07)' }}
+        />
+      )}
+
+      {/* Match-Alert overlay */}
+      {matchAlert && (
+        <MatchAlert alert={matchAlert} onDismiss={() => setMatchAlert(null)} />
+      )}
+
       {/* Header bar */}
       <div className="absolute top-0 left-0 right-0 flex justify-between items-center px-12 py-5 z-20">
         <div className="font-gaming font-black text-xl tracking-widest">
@@ -245,12 +349,15 @@ export default function BeamerPage() {
       </div>
 
       {/* Slide content */}
-      <div className="absolute inset-0 pt-16 pb-14 px-12 flex flex-col">
+      <div className="absolute inset-0 pt-16 pb-20 px-12 flex flex-col">
         {slide === 'clanwar'  && <SlideClanWar kkkScore={clanScore.KKK} aeScore={clanScore.AE} />}
         {slide === 'rankings' && <SlideRankings players={players} />}
         {slide === 'kings'    && <SlideKings kings={kings} games={games} />}
         {activeT              && <SlideActiveBracket tournament={activeT} games={games} />}
       </div>
+
+      {/* Live Ticker */}
+      <Ticker tournaments={tournaments} clanScore={clanScore} />
 
       {/* Dot navigation */}
       <div className="absolute bottom-5 left-0 right-0 flex items-center justify-center gap-2 z-20">

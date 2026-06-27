@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useScoring } from '../contexts/SettingsContext'
 import { useGames } from '../contexts/GamesContext'
+import { useTournaments } from '../hooks/useFirestore'
 import { DEFAULT_SCORING, MULTIPLIER_OPTIONS } from '../config'
 
 // ── Stepper ────────────────────────────────────────────────────────────────
@@ -47,10 +48,26 @@ function Row({ label, desc, children }) {
   )
 }
 
+function exportJSON(tournaments) {
+  const data = {
+    exportedAt: new Date().toISOString(),
+    season: 'S26',
+    tournaments,
+  }
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+  const url  = URL.createObjectURL(blob)
+  const a    = document.createElement('a')
+  a.href = url
+  a.download = `rapidlan-${new Date().toISOString().split('T')[0]}.json`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 // ── Main page ──────────────────────────────────────────────────────────────
 export default function SettingsPage() {
   const { scoring: remote, saveScoring } = useScoring()
   const { games } = useGames()
+  const { tournaments } = useTournaments()
   const [local, setLocal]       = useState(remote)
   const [status, setStatus]     = useState(null) // 'saving' | 'saved'
   const pendingRef              = useRef(local)
@@ -223,6 +240,18 @@ export default function SettingsPage() {
             + {local.matchWinBonus} Punkt{local.matchWinBonus !== 1 ? 'e' : ''} je gewonnenem Match (Bracket)
           </p>
         )}
+      </Section>
+
+      {/* Data Export */}
+      <Section title="Daten">
+        <Row label="Saison-Export" desc="Alle Turnierdaten als JSON herunterladen">
+          <button
+            onClick={() => exportJSON(tournaments)}
+            className="px-4 py-2 border border-zinc-600 text-zinc-300 hover:text-white hover:border-zinc-400 font-gaming text-xs tracking-widest rounded-lg transition-colors"
+          >
+            ⬇ JSON EXPORT
+          </button>
+        </Row>
       </Section>
 
       {/* Reset */}

@@ -203,3 +203,74 @@ export function deriveClanScore(players) {
     { KKK: 0, AE: 0 },
   )
 }
+
+// Elo ratings computed from all bracket matches + FFA pairwise comparisons (chronological)
+export function deriveElo(tournaments = []) {
+  const elos = {}
+  PLAYERS.forEach(p => { elos[p.id] = 1000 })
+  const K = 32
+
+  const done = [...tournaments.filter(t => t.status === 'done')]
+    .sort((a, b) => (a.date?.toMillis?.() ?? 0) - (b.date?.toMillis?.() ?? 0))
+
+  function updateElo(winnerId, loserId) {
+    if (elos[winnerId] === undefined || elos[loserId] === undefined) return
+    const eA = elos[winnerId]
+    const eB = elos[loserId]
+    const expA = 1 / (1 + Math.pow(10, (eB - eA) / 400))
+    elos[winnerId] = Math.round(eA + K * (1 - expA))
+    elos[loserId]  = Math.round(eB + K * (0 - (1 - expA)))
+  }
+
+  for (const t of done) {
+    if (t.format !== 'ffa' && t.bracket) {
+      t.bracket.rounds.forEach(round => {
+        round.forEach(m => {
+          if (!m.winner || !m.a || !m.b) return
+          updateElo(m.winner, m.a === m.winner ? m.b : m.a)
+        })
+      })
+    } else if (t.format === 'ffa' && t.ranking?.length > 1) {
+      for (let i = 0; i < t.ranking.length; i++) {
+        for (let j = i + 1; j < t.ranking.length; j++) {
+          updateElo(t.ranking[i], t.ranking[j])
+        }
+      }
+    }
+  }
+  return elos
+}
+
+// Current tournament win streak (consecutive wins from most recent, tournaments newest-first)
+export function deriveRampage(playerId, tournaments = []) {
+  const participated = tournaments.filter(
+    t => t.status === 'done' && t.participants?.some(p => p.id === playerId),
+  )
+  let streak = 0
+  for (const t of participated) {
+    const champId = t.format === 'ffa' ? t.ranking?.[0] : t.champion
+    if (champId === playerId) streak++
+    else break
+  }
+  return streak
+}
+
+// Best FFA co-top-3 partner (min. 2 shared top-3 finishes)
+export function deriveDuoSynergie(playerId, tournaments = [], players = []) {
+  const counts = {}
+  for (const t of tournaments.filter(t => t.status === 'done' && t.format === 'ffa')) {
+    const top3 = (t.ranking ?? []).slice(0, 3)
+    if (!top3.includes(playerId)) continue
+    top3.forEach(pid => {
+      if (pid !== playerId) counts[pid] = (counts[pid] ?? 0) + 1
+    })
+  }
+  let best = null, bestN = 0
+  for (const [pid, n] of Object.entries(counts)) {
+    if (n > bestN) { best = pid; bestN = n }
+  }
+  if (!best || bestN < 2) return null
+  const partner = players.find(p => p.id === best)
+  if (!partner) return null
+  return { id: best, name: partner.name, clan: partner.clan, count: bestN }
+}

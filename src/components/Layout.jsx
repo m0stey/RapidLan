@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Outlet, NavLink, Link } from 'react-router-dom'
 import {
   LayoutDashboard, Trophy, Users, History, Shield, Settings,
@@ -88,6 +88,12 @@ function ClanWarHeader({ collapsed, onToggle }) {
   const total    = kkkScore + aeScore
   const kkkPct   = total === 0 ? 50 : (kkkScore / total) * 100
   const leading  = kkkScore === aeScore ? 'tie' : kkkScore > aeScore ? 'KKK' : 'AE'
+
+  // Clan-Theme-Umschalter: set data-clan on <html> so CSS vars switch accent color
+  useEffect(() => {
+    document.documentElement.dataset.clan = leading
+    return () => { delete document.documentElement.dataset.clan }
+  }, [leading])
 
   return (
     <header className="sticky top-0 z-40 h-[57px] border-b border-border bg-background/95 backdrop-blur-md">

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ClanWarBar from '../components/ClanWarBar'
 import { useTournaments } from '../hooks/useFirestore'
-import { deriveStats, deriveClanScore } from '../engine/stats'
+import { deriveStats, deriveClanScore, deriveElo } from '../engine/stats'
 import { useScoring } from '../contexts/SettingsContext'
 import { useGames } from '../contexts/GamesContext'
 import { CLANS, PLAYERS } from '../config'
@@ -34,6 +34,19 @@ export default function Home() {
   const recent = tournaments.filter(t => t.status === 'done').slice(0, 5)
   const topPlayers = [...players].filter(p => p.played > 0).sort((a, b) => b.points - a.points).slice(0, 5)
   const kingEntries = Object.entries(kings)
+
+  const elos = deriveElo(tournaments)
+  const eloRanking = [...players]
+    .filter(p => p.played > 0)
+    .map(p => ({ ...p, elo: elos[p.id] ?? 1000 }))
+    .sort((a, b) => b.elo - a.elo)
+    .slice(0, 5)
+
+  const doneTournaments = tournaments.filter(t => t.status === 'done')
+  const totalSalt = doneTournaments.reduce((sum, t) => sum + (t.saltyVotes ?? 0), 0)
+  const saltiestT = doneTournaments.length > 0
+    ? [...doneTournaments].sort((a, b) => (b.saltyVotes ?? 0) - (a.saltyVotes ?? 0))[0]
+    : null
 
   return (
     <div className="space-y-10">
@@ -117,6 +130,57 @@ export default function Home() {
           )}
         </section>
       </div>
+
+      {/* Elo + Salz row */}
+      {(eloRanking.length > 0 || totalSalt > 0) && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {eloRanking.length > 0 && (
+            <section>
+              <h2 className="font-gaming text-xs tracking-widest text-zinc-500 uppercase mb-3">Elo-Rating ⚡</h2>
+              <div className="space-y-1">
+                {eloRanking.map((p, i) => {
+                  const clan = CLANS[p.clan]
+                  return (
+                    <Link key={p.id} to={`/players/${p.id}`}
+                      className="flex items-center gap-3 bg-surface border border-border rounded-lg px-4 py-3 hover:border-zinc-600 transition-colors">
+                      <span className={`font-gaming font-bold w-5 text-right text-sm ${i === 0 ? 'text-purple-400' : 'text-zinc-600'}`}>{i + 1}</span>
+                      {i === 0 && <span className="text-base">⚡</span>}
+                      {i > 0 && <span className="w-5" />}
+                      <span className="flex-1 font-semibold text-white">{p.name}</span>
+                      <span className="text-xs font-gaming" style={{ color: clan?.color }}>[{p.clan}]</span>
+                      <span className="font-gaming font-bold text-purple-400 text-sm">{p.elo}</span>
+                    </Link>
+                  )
+                })}
+              </div>
+            </section>
+          )}
+
+          {totalSalt > 0 && (
+            <section>
+              <h2 className="font-gaming text-xs tracking-widest text-zinc-500 uppercase mb-3">🌶️ Träne von Velen</h2>
+              <div className="bg-surface border border-border rounded-lg px-5 py-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-zinc-400 text-sm">Gesamt-Salzigkeit</span>
+                  <span className="font-gaming text-red-400 font-bold">{totalSalt} 🌶️</span>
+                </div>
+                {saltiestT && (saltiestT.saltyVotes ?? 0) > 0 && (
+                  <div className="flex items-center justify-between border-t border-border pt-3">
+                    <div>
+                      <div className="text-xs text-zinc-600 uppercase tracking-widest mb-1">Salzigstes Turnier</div>
+                      <Link to={`/tournament/${saltiestT.id}`}
+                        className="font-semibold text-white hover:text-zinc-300 transition-colors">
+                        {saltiestT.gameName}
+                      </Link>
+                    </div>
+                    <span className="font-gaming text-red-400">{'🌶️'.repeat(Math.min(saltiestT.saltyVotes, 5))}</span>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
 
       {recent.length > 0 && (
         <section>

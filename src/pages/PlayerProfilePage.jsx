@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { useTournaments } from '../hooks/useFirestore'
-import { deriveStats, deriveAngstgegner, deriveRival } from '../engine/stats'
+import { deriveStats, deriveAngstgegner, deriveRival, deriveElo, deriveRampage, deriveDuoSynergie } from '../engine/stats'
 import { useScoring } from '../contexts/SettingsContext'
 import { useGames } from '../contexts/GamesContext'
 import { CLANS, getPlayer } from '../config'
@@ -69,6 +69,10 @@ export default function PlayerProfilePage() {
 
   const angstgegner = deriveAngstgegner(id, h2h, players)
   const rival       = deriveRival(id, h2h, players)
+  const elos        = deriveElo(tournaments)
+  const myElo       = elos[id] ?? 1000
+  const rampage     = deriveRampage(id, tournaments)
+  const duo         = deriveDuoSynergie(id, tournaments, players)
 
   return (
     <div className="space-y-8 max-w-4xl">
@@ -95,15 +99,26 @@ export default function PlayerProfilePage() {
             <div className="flex items-center gap-1.5 mt-3">
               <span className="text-xs text-zinc-600 mr-1">Form</span>
               {formLast5.map((r, i) => <FormDot key={i} result={r} />)}
+              {rampage >= 2 && (
+                <span className="ml-2 px-2 py-0.5 rounded text-xs font-gaming bg-orange-500/20 text-orange-400 border border-orange-500/30 tracking-widest">
+                  🔥 RAMPAGE ×{rampage}
+                </span>
+              )}
             </div>
           )}
         </div>
-        {stats?.won > 0 && (
-          <div className="ml-auto text-center">
-            <div className="text-4xl">👑</div>
-            <div className="font-gaming text-yellow-400 font-bold mt-1">{stats.won}× Champion</div>
+        <div className="ml-auto flex flex-col items-center gap-3">
+          {stats?.won > 0 && (
+            <div className="text-center">
+              <div className="text-4xl">👑</div>
+              <div className="font-gaming text-yellow-400 font-bold mt-1">{stats.won}× Champion</div>
+            </div>
+          )}
+          <div className="text-center">
+            <div className="font-gaming text-2xl font-bold text-purple-400">{myElo}</div>
+            <div className="text-xs text-zinc-600 tracking-widest">ELO</div>
           </div>
-        )}
+        </div>
       </div>
 
       {/* Stats row */}
@@ -170,6 +185,31 @@ export default function PlayerProfilePage() {
           })()}
         </div>
       )}
+
+      {/* Duo-Synergie */}
+      {duo && (() => {
+        const duoClan = CLANS[duo.clan]
+        return (
+          <div className="bg-card border border-border rounded-xl px-5 py-4">
+            <div className="text-zinc-600 text-xs uppercase tracking-widest mb-3">Duo-Synergie</div>
+            <div className="flex items-center gap-3">
+              <div className="text-2xl">🤝</div>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center font-gaming text-lg font-black text-white shrink-0"
+                style={{ background: `${duoClan.color}25`, border: `1.5px solid ${duoClan.color}60` }}>
+                {duo.name[0]}
+              </div>
+              <div className="flex-1">
+                <div className="font-gaming font-bold text-white">{duo.name}</div>
+                <div className="text-xs mt-0.5" style={{ color: duoClan.color }}>[{duo.clan}] — bester FFA-Partner</div>
+              </div>
+              <div className="text-right">
+                <div className="font-gaming font-bold text-green-400 text-lg">{duo.count}×</div>
+                <div className="text-xs text-zinc-600">gemeinsam Top 3</div>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
 
       {/* Per-game breakdown */}
       {gameWins.length > 0 && (

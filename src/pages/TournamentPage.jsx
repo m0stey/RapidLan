@@ -123,7 +123,31 @@ function CreateForm({ onCreate, games }) {
   )
 }
 
-function TournamentDetail({ tournament, recordToggle, updateFFARanking, finishTournament, games }) {
+function SalzBarometer({ tournament, onVote }) {
+  const votes = tournament.saltyVotes ?? 0
+  const chilis = Math.min(votes, 5)
+  return (
+    <div className="flex items-center gap-3 bg-surface border border-border rounded-lg px-4 py-3">
+      <div className="flex-1">
+        <div className="text-xs text-zinc-600 font-gaming tracking-widest uppercase mb-1">Salz-Barometer</div>
+        <div className="text-xl" title={`${votes} Stimmen`}>
+          {'🌶️'.repeat(chilis)}{'⬜'.repeat(5 - chilis)}
+        </div>
+      </div>
+      <div className="text-right">
+        <div className="text-zinc-600 text-xs mb-1">{votes} {votes === 1 ? 'Stimme' : 'Stimmen'}</div>
+        <button
+          onClick={onVote}
+          className="px-3 py-1.5 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 text-red-400 font-gaming text-xs tracking-widest rounded transition-colors"
+        >
+          🌶️ SALZIG
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function TournamentDetail({ tournament, recordToggle, updateFFARanking, finishTournament, voteSalz, games }) {
   const game = games.find(g => g.name === tournament.gameName) ?? null
   const champion = tournament.format === 'ffa'
     ? tournament.ranking?.[0]
@@ -174,6 +198,9 @@ function TournamentDetail({ tournament, recordToggle, updateFFARanking, finishTo
           onFinish={() => finishTournament(tournament)}
         />
       )}
+
+      {/* Salz-Barometer — always visible */}
+      <SalzBarometer tournament={tournament} onVote={() => voteSalz(tournament.id)} />
     </div>
   )
 }
@@ -181,7 +208,7 @@ function TournamentDetail({ tournament, recordToggle, updateFFARanking, finishTo
 export default function TournamentPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { tournaments, loading, createTournament, recordToggle, updateFFARanking, finishTournament } = useTournaments()
+  const { tournaments, loading, createTournament, recordToggle, updateFFARanking, finishTournament, voteSalz } = useTournaments()
   const { games } = useGames()
   const [showCreate, setShowCreate] = useState(false)
 
@@ -207,6 +234,7 @@ export default function TournamentPage() {
         recordToggle={recordToggle}
         updateFFARanking={updateFFARanking}
         finishTournament={finishTournament}
+        voteSalz={voteSalz}
         games={games}
       />
     )

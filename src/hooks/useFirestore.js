@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import {
   collection, onSnapshot, addDoc, updateDoc,
-  doc, serverTimestamp, orderBy, query,
+  doc, serverTimestamp, orderBy, query, increment,
 } from 'firebase/firestore'
 import { db } from '../firebase'
 import { createBracket, toggleWinner, getChampion } from '../engine/bracket'
@@ -87,6 +87,10 @@ export function useTournaments() {
     await updateDoc(doc(db, 'tournaments', tournamentId), { status: 'deleted' })
   }, [])
 
+  const voteSalz = useCallback(async (tournamentId) => {
+    await updateDoc(doc(db, 'tournaments', tournamentId), { saltyVotes: increment(1) })
+  }, [])
+
   const visibleTournaments = tournaments.filter(t => t.status !== 'deleted')
 
   return {
@@ -98,5 +102,6 @@ export function useTournaments() {
     updateFFARanking,
     finishTournament,
     deleteTournament,
+    voteSalz,
   }
 }
