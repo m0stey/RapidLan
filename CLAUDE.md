@@ -26,10 +26,14 @@ No auth — Firestore rules are open (`allow read, write: if true`) so all LAN a
 
 ### Data layer
 
-All persistent state lives in Firestore, synced in real-time via `onSnapshot`. Two collections:
+All persistent state lives in Firestore, synced in real-time via `onSnapshot`. Collections:
 
 - `tournaments` — one document per tournament with embedded `bracket` or `ranking` array
 - `settings/scoring` — single document holding the current scoring config
+- `settings/drinks` — `{ [playerId]: { koffein: N, promille: N } }` for the drink tracker
+- `settings/coins` — `{ [playerId]: number }` Velen-Coins balances (default 100)
+- `settings/games` — game list (seeded from config, editable via UI)
+- `bets` — collection of betting records
 
 **Firestore data model:**
 
@@ -37,53 +41,62 @@ All persistent state lives in Firestore, synced in real-time via `onSnapshot`. T
 // tournaments/{id}
 {
   gameName: 'Counter-Strike',
-  format: '1v1' | 'ffa',
+  format: '1v1' | 'ffa' | '2v2' | '3v3' | '5v5' | '6v6',
   status: 'active' | 'done' | 'deleted',
   date: Timestamp,
+  completedAt: Timestamp,       // set when status → 'done'
   participants: [{ id, name, clan }],
-  champion: string | null,          // only when status:'done'
+  champion: string | null,      // only when status:'done'
+  saltyVotes: number,           // Salz-Barometer votes
 
-  // format:'1v1' only:
+  // bracket formats (1v1, 2v2, 3v3, 5v5, 6v6):
   bracket: {
-    size: number,                   // next power of two
-    rounds: [[{ a, b, winner }]]    // a/b/winner = participant.id or null (bye)
+    size: number,               // next power of two
+    rounds: [[{ a, b, winner }]] // a/b/winner = participant.id or null (bye)
   },
 
   // format:'ffa' only:
-  ranking: string[]                 // participant.id sorted by placement
+  ranking: string[]             // participant.id sorted by placement
 }
 
-// settings/scoring
+// bets/{id}
 {
-  bracket: { champion, finalist, semifinal, participant },
-  ffa: number[],        // 6 elements
-  ffaDefault: number,
-  matchWinBonus: number,
-  gameMultipliers: { shooter, sport, racing, party }
+  playerId: string,
+  tournamentId: string,
+  side: string,       // clan name ('KKK'/'AE') or player id
+  amount: number,
+  status: 'open' | 'won' | 'lost',
+  createdAt: Timestamp,
 }
 ```
 
-Deleting a tournament sets `status: 'deleted'` (soft delete); `useTournaments()` filters these out.
+Deleting a tournament sets `status: 'deleted'` (soft delete); `useTournaments()` filters these out.  
+`bracket.rounds` is stored as a Firestore map `{"0":[…],"1":[…]}` (Firestore forbids nested arrays) and deserialized back to array-of-arrays on read.
 
 ### Engine layer (pure JS, no Firebase)
 
 - `src/engine/bracket.js` — `createBracket`, `recompute`, `toggleWinner`, `getChampion`, `roundLabel`. `toggleWinner` deep-copies the bracket, flips a winner, calls `recompute` to propagate winners up all rounds. Byes = `null` slots.
-- `src/engine/stats.js` — `deriveStats(tournaments, scoring)` calculates per-player stats from finished tournaments. `deriveClanScore(players)` sums points by clan. Never hardcode scoring — always takes `scoring` as parameter.
+- `src/engine/stats.js` — `deriveStats(tournaments, scoring)` calculates per-player stats from finished tournaments. `deriveClanScore(players)` sums points by clan. `deriveElo(tournaments)` computes K=32 Elo ratings (start 1000) from all bracket + FFA pair comparisons. `deriveSleepDeficit(tournaments, players)` ranks players by their latest `completedAt` timestamp. Never hardcode scoring — always takes `scoring` as parameter.
 
 ### Hook layer
 
-- `src/hooks/useFirestore.js` — `useTournaments()` provides all tournament CRUD + real-time sync.
+- `src/hooks/useFirestore.js` — `useTournaments()` provides all tournament CRUD + real-time sync. `useDrinks()` provides the drink tracker (addDrink, resetPlayer, resetAll).
 - `src/hooks/useSettings.js` — syncs `settings/scoring`, merges against `DEFAULT_SCORING` defaults.
+- `src/hooks/useGames.js` — syncs `settings/games`, provides addGame/removeGame.
+- `src/hooks/useCoins.js` — syncs `settings/coins` + `bets` collection; provides placeBet, settleBets, giveCoinsTo.
+- `src/hooks/useChat.js` — real-time chat per tournament stored in `chats/{tournamentId}/messages`.
+- `src/hooks/useMvpVoting.js` — MVP votes stored in `mvp/{tournamentId}`.
 
 ### Context
 
-`SettingsContext` wraps the app so any component can call `useScoring()` to read/write scoring config without prop-drilling.
+- `SettingsContext` — wraps the app so any component can call `useScoring()` to read/write scoring config.
+- `GamesContext` — wraps the app so any component can call `useGames()` to access the live game list without prop-drilling.
 
 ### Config (`src/config/index.js`)
 
 Single source of truth for players, clans, games, formats, and default scoring.  
 Player `id === name` (names are unique).  
-When adding/removing players or games, **update only this file**.
+When adding/removing players or games, **update only this file** (games are also editable via UI on `/roster`).
 
 **Players — KKK:** Mobsi, Kim, Chief, Mosel, Nösi, Paul, Alex  
 **Players — AE:** Tobi, Rene, Hoppe, Jere, Melle  
@@ -95,26 +108,32 @@ Layout shell at `/`, nested pages:
 
 | Route | Component | Description |
 |---|---|---|
-| `/` | Home | ClanWarBar, active tournaments, top-5 season ranking, discipline kings, recent results |
+| `/` | Home | ClanWarBar, active tournaments, top-5 season ranking, discipline kings, Elo ranking, Salz-Barometer, sleep deficit, recent results |
 | `/tournament` | TournamentPage | List all tournaments + create new |
-| `/tournament/:id` | TournamentPage | Bracket view or FFA editor for a specific tournament |
-| `/players` | PlayersPage | Player cards + sortable stats table + random team generator |
-| `/players/:id` | PlayerProfilePage | Individual player stats, game breakdown, tournament history |
+| `/tournament/:id` | TournamentPage | Bracket view or FFA editor for a specific tournament + chat + MVP voting + Salz vote |
+| `/players` | PlayersPage | Player cards + sortable stats table + random team generator + Wheel of Punishment + drink tracker + Putz-Roulette |
+| `/players/:id` | PlayerProfilePage | Individual stats, game breakdown, Elo, tournament history, Formkurve, Angstgegner, Ewiger Rivale, Duo-Synergie, Rampage badge |
 | `/history` | HistoryPage | Finished tournaments, expandable with readonly bracket |
-| `/roster` | RosterPage | Players, games, live scoring overview |
-| `/settings` | SettingsPage | Scoring system config (Firestore-synced, 600ms debounce auto-save) |
-| `/beamer` | BeamerPage | Full-screen beamer mode — auto-rotates Clan War / Rankings / Kings / active brackets every 20s. Lives **outside** the Layout (no nav). Keyboard ← → or click to advance. |
+| `/roster` | RosterPage | Players, games (add/remove via UI), live scoring overview |
+| `/settings` | SettingsPage | Scoring config (Firestore-synced, 600ms debounce auto-save) + JSON export |
+| `/coins` | CoinsPage | Velen-Coins leaderboard + place bets on clan or player + admin reset |
+| `/beamer` | BeamerPage | Full-screen beamer mode — auto-rotates Clan War / Rankings / Kings / active brackets every 20s. Lives **outside** the Layout (no nav). Keyboard ← → or click to advance. Echtzeit-Flash on bracket change. Champion-Overlay on tournament finish. Live-Ticker-Laufband at the bottom. |
 
 ### Component overview
 
 ```
 src/components/
-├── Layout.jsx        ← Nav header + Outlet (includes Beamer button)
+├── Layout.jsx        ← Collapsible sidebar nav + sticky ClanWar header (includes Beamer link)
 ├── ClanWarBar.jsx    ← KKK vs AE points bar + expandable per-game win breakdown
-├── BracketView.jsx   ← Renders bracket rounds, confetti trigger, finish button
+├── BracketView.jsx   ← Renders bracket rounds, confetti trigger, finish button, Angstgegner-Match banner
 ├── MatchCard.jsx     ← Single match — clickable, toggle winner
 ├── FFAEditor.jsx     ← Placement editor for party games (▲/▼ arrows)
+├── ChatBox.jsx       ← Real-time trash-talk chat under each tournament bracket (preset buttons: gg, Bot, Salt…)
+├── MvpVoting.jsx     ← MVP voting panel on finished tournaments (own clan locked out, real-time counts)
 ├── PlayerCard.jsx    ← Player profile card with stats (links to /players/:id)
+├── PageHero.jsx      ← Reusable page hero header with title + subtitle
+├── PageShell.jsx     ← Reusable page layout wrapper
+├── Panel.jsx         ← Reusable card/panel component
 └── Confetti.jsx      ← Confetti animation (clan colors + gold)
 ```
 
@@ -130,6 +149,8 @@ Custom design tokens in `tailwind.config.js`:
 | Background | `#09090B` (zinc-950) |
 | KKK color | `#38bdf8` (sky-400) |
 | AE color | `#fb923c` (orange-400) |
+
+The `data-clan` attribute on `<html>` switches CSS custom property `--clan-primary` to KKK-blue, AE-orange, or neutral-purple based on the current clan war leader.
 
 ### Scoring system
 
@@ -157,19 +178,33 @@ _(none currently)_
 
 See **[FEATURE_BRAINSTORMING.md](./FEATURE_BRAINSTORMING.md)** for the full prioritized backlog with checkboxes.
 
-Quick summary of remaining items (top priority first):
-- **Team bracket:** Format `'team'` (participants = teams with `memberIds`) — planned but not built.
-- **Custom team sizes:** Flexible XvX formats beyond 1v1 and FFA.
-- **CI/CD:** GitHub Action → `firebase deploy` on push to main.
-- **Beamer enhancements:** Echtzeit-Flash, Match-Alert, Live-Ticker-Laufband.
-- **Player profile extras:** Angstgegner, Ewiger Rivale, Formkurve — see profile page.
-- **Badges & Achievements, Salz-Barometer, Wettsystem** — see FEATURE_BRAINSTORMING.md.
+Remaining items (top priority first):
+- **Spieler via UI verwalten** — adding/removing players still requires editing `src/config/index.js` manually.
+- **Admin-PIN-Sperre** — 4-digit PIN in the client to protect against accidental/troll inputs.
+- **CI/CD** — GitHub Action → `npx firebase deploy` on push to main.
+- **Score-data-dependent badges** — Choker, Bot-Modus, Die Mauer, Last Second Hero, Friendly Fire King, Comeback-Rating, Tilted-Kurve — all need per-match score tracking which isn't implemented.
+- **Clan-Verräter-Modus** — secret feature: temporarily score points for the enemy clan.
 
-## Completed roadmap items
+## Completed features
 
-- **Beamer mode** (`/beamer`) — full-screen, auto-rotates between Clan War, Season Rankings, Discipline Kings, and active brackets every 20s. Click or ← → to advance manually.
-- **Random team generator** — on `/players`, the "🎲 Teams" button randomly splits the player pool into two teams.
-- **Player profile pages** (`/players/:id`) — individual stats, per-game win breakdown, tournament history, Formkurve, Angstgegner, Ewiger Rivale.
-- **Game management UI** — add/remove games via UI on `/roster`; stored in Firestore `settings/games`, seeded from config.
-- **Clan-War-Bar depth** — "▼ Spielübersicht" toggle shows per-game wins per clan with mini progress bars.
-- **Tournament creation hang** — fixed: `CreateForm` now catches Firestore errors, resets the button, and shows the error message inline.
+- **Beamer mode** (`/beamer`) — auto-rotates, Echtzeit-Flash on bracket changes, Champion-Overlay on finish, Live-Ticker-Laufband.
+- **Team brackets** — 2v2, 3v3, 5v5, 6v6 formats fully working.
+- **Random team generator** — on `/players`, the "🎲 Teams" button randomly splits the player pool.
+- **Player profile pages** (`/players/:id`) — Elo, Formkurve, Angstgegner, Ewiger Rivale, Duo-Synergie, Rampage badge.
+- **Game management UI** — add/remove games via UI on `/roster`; stored in Firestore `settings/games`.
+- **Clan-War-Bar depth** — expandable per-game win breakdown with mini progress bars.
+- **Secret Elo-Rating** — K=32, start 1000; shown on player profile + Home Elo ranking.
+- **Schlaf-Defizit-Ranking** — ranks by latest `completedAt` timestamp; shown on Home dashboard.
+- **Nemesis-Radar** — ⚔️ ANGSTGEGNER-MATCH banner on bracket cards when a player faces their statistical nemesis.
+- **Salz-Barometer** — 🌶️ vote button on tournament detail; total + saltiest tournament shown on Home.
+- **MVP Voting** — 🏆 on finished tournaments; own clan locked out; real-time vote counts.
+- **Live-Chat / Trash-Talk-Shoutbox** — 💬 real-time chat under each tournament bracket with preset buttons.
+- **Velen-Coins Wettsystem** — 💰 full betting system: leaderboard, bet on clan or player, auto-settlement, admin reset; route `/coins`.
+- **Wheel of Punishment** — ⚡ random punishment spinner for the tournament loser on `/players`.
+- **Koffein- & Promille-Tracker** — ☕/🍺 per-player tap counters on `/players`, Firestore-synced.
+- **Putz-Roulette** — 🧹 animated roulette on `/players` to pick who cleans up after LAN.
+- **Clan-Theme-Umschalter** — accent color switches automatically based on the leading clan.
+- **JSON-Export** — full season backup as JSON; available on the Settings page.
+- **Rampage badge** — 🔥 RAMPAGE ×N shown in player profile for active win streaks ≥ 2.
+- **Duo-Synergie** — shows each player's best FFA partner (shared top-3 placements).
+- **Tournament-Erstellung hang** — fixed: CreateForm catches Firestore errors and resets properly.
