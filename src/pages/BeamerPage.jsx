@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useTournaments } from '../hooks/useFirestore'
 import { deriveStats, deriveClanScore } from '../engine/stats'
 import { useScoring } from '../contexts/SettingsContext'
@@ -243,6 +244,7 @@ export default function BeamerPage() {
     Object.keys(kings).length > 0 ? 'kings' : null,
   ].filter(Boolean)
 
+  const navigate = useNavigate()
   const [idx, setIdx]           = useState(0)
   const [animKey, setAnimKey]   = useState(0)
   const [flashKey, setFlashKey] = useState(null)   // non-null = show flash
@@ -301,11 +303,14 @@ export default function BeamerPage() {
     const handler = e => {
       if (e.key === 'ArrowRight' || e.key === ' ') advance(1)
       if (e.key === 'ArrowLeft')  advance(-1)
-      if (e.key === 'Escape')     setMatchAlert(null)
+      if (e.key === 'Escape') {
+        if (matchAlert) { setMatchAlert(null) }
+        else { window.close(); if (!window.closed) navigate('/') }
+      }
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [total])
+  }, [total, matchAlert])
 
   if (loading) {
     return (
@@ -345,7 +350,7 @@ export default function BeamerPage() {
           RAPID<span className="text-sky-400">LAN</span>
           <span className="text-zinc-700 ml-3 text-sm">Velen · Season 2026</span>
         </div>
-        <div className="text-zinc-700 text-xs tracking-widest">← → oder Klick</div>
+        <div className="text-zinc-700 text-xs tracking-widest">← → Klick · ESC schließen</div>
       </div>
 
       {/* Slide content */}

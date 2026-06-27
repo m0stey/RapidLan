@@ -64,6 +64,8 @@ function AppSidebar({ collapsed }) {
       <div className="border-t border-border px-2 py-3">
         <Link
           to="/beamer"
+          target="_blank"
+          rel="noopener noreferrer"
           title={collapsed ? 'Beamer' : undefined}
           className="flex items-center gap-3 rounded-sm px-2 py-2 text-[11px] font-mono font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:bg-surface-2 hover:text-primary"
         >
