@@ -153,17 +153,23 @@ DEFAULT_SCORING = {
 
 _(none currently)_
 
-## Roadmap ideas (not yet implemented)
+## Feature backlog
 
+See **[FEATURE_BRAINSTORMING.md](./FEATURE_BRAINSTORMING.md)** for the full prioritized backlog with checkboxes.
+
+Quick summary of remaining items (top priority first):
 - **Team bracket:** Format `'team'` (participants = teams with `memberIds`) — planned but not built.
-- **Custom team sizes:** Currently supports 1v1 and FFA; user wants flexible XvX formats.
-- **Game management UI:** Add/remove games via UI (currently only in config file). Custom game icons/PNGs.
+- **Custom team sizes:** Flexible XvX formats beyond 1v1 and FFA.
 - **CI/CD:** GitHub Action → `firebase deploy` on push to main.
+- **Beamer enhancements:** Echtzeit-Flash, Match-Alert, Live-Ticker-Laufband.
+- **Player profile extras:** Angstgegner, Ewiger Rivale, Formkurve — see profile page.
+- **Badges & Achievements, Salz-Barometer, Wettsystem** — see FEATURE_BRAINSTORMING.md.
 
 ## Completed roadmap items
 
 - **Beamer mode** (`/beamer`) — full-screen, auto-rotates between Clan War, Season Rankings, Discipline Kings, and active brackets every 20s. Click or ← → to advance manually.
 - **Random team generator** — on `/players`, the "🎲 Teams" button randomly splits the player pool into two teams.
-- **Player profile pages** (`/players/:id`) — individual stats, per-game win breakdown, tournament history.
-- **Clan-War-Bar depth** — "▼ Spielübersicht" toggle in ClanWarBar shows per-game wins per clan with mini progress bars.
+- **Player profile pages** (`/players/:id`) — individual stats, per-game win breakdown, tournament history, Formkurve, Angstgegner, Ewiger Rivale.
+- **Game management UI** — add/remove games via UI on `/roster`; stored in Firestore `settings/games`, seeded from config.
+- **Clan-War-Bar depth** — "▼ Spielübersicht" toggle shows per-game wins per clan with mini progress bars.
 - **Tournament creation hang** — fixed: `CreateForm` now catches Firestore errors, resets the button, and shows the error message inline.
