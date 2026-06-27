@@ -4,7 +4,12 @@ import { useTournaments } from '../hooks/useFirestore'
 import { deriveStats, deriveClanScore, deriveElo } from '../engine/stats'
 import { useScoring } from '../contexts/SettingsContext'
 import { useGames } from '../contexts/GamesContext'
-import { CLANS, PLAYERS } from '../config'
+import { CLANS, PLAYERS, FORMATS } from '../config'
+
+function fmtShort(format) {
+  if (format === 'ffa') return 'FFA'
+  return FORMATS.find(f => f.id === format)?.id?.toUpperCase() ?? 'Bracket'
+}
 
 function buildGameStats(tournaments, games) {
   const stats = {}
@@ -70,7 +75,7 @@ export default function Home() {
                     <span className="text-2xl">{game?.icon ?? '🎮'}</span>
                     <div>
                       <div className="font-semibold text-white">{t.gameName}</div>
-                      <div className="text-xs text-zinc-500 mt-0.5">{t.participants.length} Spieler · {t.format === 'ffa' ? 'FFA' : 'Bracket'}</div>
+                      <div className="text-xs text-zinc-500 mt-0.5">{t.participants.length} Spieler · {fmtShort(t.format)}</div>
                     </div>
                   </div>
                   <div className="text-xs font-gaming text-green-400 tracking-widest group-hover:text-green-300 transition-colors">LIVE →</div>
@@ -197,7 +202,7 @@ export default function Home() {
                   <div className="flex items-center gap-3">
                     <span>{game?.icon ?? '🎮'}</span>
                     <span className="text-zinc-300">{t.gameName}</span>
-                    <span className="text-xs text-zinc-600">{t.format === 'ffa' ? 'FFA' : 'Bracket'}</span>
+                    <span className="text-xs text-zinc-600">{fmtShort(t.format)}</span>
                   </div>
                   {t.champion && <span className="text-yellow-400 text-sm">👑 {t.champion}</span>}
                 </Link>

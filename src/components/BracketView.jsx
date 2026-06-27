@@ -34,7 +34,11 @@ export default function BracketView({ tournament, onToggle, onFinish }) {
             <div className="text-yellow-400 font-gaming text-xl font-black tracking-widest">
               CHAMPION: {partById[champion]?.name ?? champion}
             </div>
-            {partById[champion]?.clan && (
+            {partById[champion]?.memberIds ? (
+              <div className="text-xs text-zinc-400 mt-0.5">
+                {partById[champion].memberIds.map(id => getPlayer(id)?.name ?? id).join(', ')}
+              </div>
+            ) : partById[champion]?.clan && (
               <div className="text-xs mt-0.5" style={{ color: CLANS[partById[champion].clan]?.color }}>
                 {CLANS[partById[champion].clan]?.name}
               </div>
@@ -71,6 +75,7 @@ export default function BracketView({ tournament, onToggle, onFinish }) {
                   matchIdx={mIdx}
                   onToggle={onToggle}
                   isEditable={status === 'active'}
+                  partById={partById}
                 />
               ))}
             </div>
