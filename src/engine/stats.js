@@ -218,6 +218,43 @@ export function deriveRival(playerId, h2h, players) {
   }
 }
 
+export function deriveSleepDeficit(tournaments = [], players = []) {
+  const done = tournaments.filter(t => t.status === 'done')
+  const latest = {}
+
+  for (const t of done) {
+    const ts = t.completedAt ?? t.date
+    if (!ts?.toDate) continue
+    const d = ts.toDate()
+    const hour = d.getHours()
+    const min  = d.getMinutes()
+    const effectiveMinutes = hour < 7 ? hour * 60 + min + 1440 : hour * 60 + min
+    const timeStr = String(hour).padStart(2, '0') + ':' + String(min).padStart(2, '0')
+
+    for (const part of (t.participants ?? [])) {
+      const memberIds = part.memberIds?.length ? part.memberIds : [part.id]
+      for (const pid of memberIds) {
+        if (!latest[pid] || effectiveMinutes > latest[pid].effectiveMinutes) {
+          latest[pid] = { effectiveMinutes, latestTime: timeStr, latestGame: t.gameName }
+        }
+      }
+    }
+  }
+
+  return players
+    .filter(p => latest[p.id])
+    .map(p => ({
+      id: p.id,
+      name: p.name,
+      clan: p.clan,
+      latestTime: latest[p.id].latestTime,
+      latestGame: latest[p.id].latestGame,
+      effectiveMinutes: latest[p.id].effectiveMinutes,
+    }))
+    .sort((a, b) => b.effectiveMinutes - a.effectiveMinutes)
+    .slice(0, 5)
+}
+
 export function deriveClanScore(players) {
   return players.reduce(
     (acc, p) => {

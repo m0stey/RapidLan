@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ClanWarBar from '../components/ClanWarBar'
 import { useTournaments } from '../hooks/useFirestore'
-import { deriveStats, deriveClanScore, deriveElo } from '../engine/stats'
+import { deriveStats, deriveClanScore, deriveElo, deriveSleepDeficit } from '../engine/stats'
 import { useScoring } from '../contexts/SettingsContext'
 import { useGames } from '../contexts/GamesContext'
 import { CLANS, PLAYERS, FORMATS } from '../config'
@@ -46,6 +46,8 @@ export default function Home() {
     .map(p => ({ ...p, elo: elos[p.id] ?? 1000 }))
     .sort((a, b) => b.elo - a.elo)
     .slice(0, 5)
+
+  const sleepDeficit = deriveSleepDeficit(tournaments, players)
 
   const doneTournaments = tournaments.filter(t => t.status === 'done')
   const totalSalt = doneTournaments.reduce((sum, t) => sum + (t.saltyVotes ?? 0), 0)
@@ -211,6 +213,31 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      <section>
+        <h2 className="font-gaming text-xs tracking-widest text-zinc-500 uppercase mb-3">😴 Schlaf-Defizit-Ranking</h2>
+        <div className="bg-card border border-border rounded-xl p-6">
+          {sleepDeficit.length === 0 ? (
+            <div className="text-zinc-600 text-sm">Noch keine Timestamps vorhanden — schließt ein Turnier ab, um das Ranking zu starten.</div>
+          ) : (
+            <div className="space-y-1">
+              {sleepDeficit.map((p, i) => {
+                const clan = CLANS[p.clan]
+                return (
+                  <div key={p.id} className="flex items-center gap-3 bg-surface border border-border rounded-lg px-4 py-3">
+                    <span className="text-base">😴</span>
+                    <span className={`font-gaming font-bold w-5 text-right text-sm ${i === 0 ? 'text-blue-300' : 'text-zinc-600'}`}>{i + 1}</span>
+                    <span className="flex-1 font-semibold text-white">{p.name}</span>
+                    <span className="text-xs text-zinc-500 truncate max-w-[120px]">{p.latestGame}</span>
+                    <span className="text-xs font-gaming" style={{ color: clan?.color }}>[{p.clan}]</span>
+                    <span className="font-gaming font-bold text-blue-300 text-sm">{p.latestTime}</span>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   )
 }

@@ -14,7 +14,7 @@ Geordnete Ideensammlung. Prio-Reihenfolge von oben nach unten innerhalb jeder Ka
 
 - [ ] **Spieler hinzufügen/entfernen via UI** — derzeit nur über `src/config/index.js`. Roster-Seite mit Firestore-Unterstützung ausbauen.
 - [x] **Spiele via UI verwalten** — Spiele hinzufügen/löschen ohne Code-Änderung. ✅ **Erledigt** (Roster-Seite)
-- [ ] **Custom Teamgrößen** — Statt nur 1v1 und FFA auch 2v2, 3v3, 5v5 usw. unterstützen. Teilnehmer = Teams mit `memberIds[]`.
+- [x] **Custom Teamgrößen** — Statt nur 1v1 und FFA auch 2v2, 3v3, 5v5 usw. unterstützen. Teilnehmer = Teams mit `memberIds[]`. ✅ **Erledigt** — 2v2, 3v3, 5v5, 6v6 Team-Bracket vollständig implementiert (TournamentPage, BracketView, stats.js)
 - [x] **Zufalls-Team-Generator** — Ein Klick würfelt faire durchgemischte Teams aus dem Spielerpool für Fun-Games. ✅ **Erledigt** (/players → 🎲 Teams)
 
 ---
@@ -43,7 +43,7 @@ Separate Route `/beamer` — für den großen Bildschirm während der LAN. Kein 
 ## Statistik-Zentrum
 
 - [x] **Secret Elo-Rating** — Übergreifendes Matchmaking-Rating aus allen Bracket-Matches + FFA-Paarvergleichen. ✅ **Erledigt** — K=32, Start 1000, sichtbar im Spielerprofil + Home-Dashboard als Elo-Ranking
-- [ ] **Schlaf-Defizit-Ranking** — Trackt anhand Match-Timestamps, wer am längsten durchmacht.
+- [x] **Schlaf-Defizit-Ranking** — Trackt anhand Match-Timestamps, wer am längsten durchmacht. ✅ **Erledigt** — 😴 Ranking auf der Startseite: zeigt wer zuletzt noch aktiv war, anhand `completedAt`-Timestamp der Turniere
 - [ ] **Comeback-Rating** — Wer dreht nach hohem Rückstand die meisten Spiele noch? *(braucht Score-Daten pro Match — nicht getrackt)*
 - [ ] **Die Tilted-Kurve** — Prozentualer Leistungsabfall nach Niederlage in Spiel 1 eines Best-of-3. *(braucht Score-Daten pro Match — nicht getrackt)*
 - [x] **Nemesis-Radar** — Dashboard-Warnung vor Match-Beginn: "Achtung, dein Angstgegner!" ✅ **Erledigt** — ⚔️ ANGSTGEGNER-MATCH-Banner auf Bracket-Karten, wenn ein Spieler gegen seinen statistischen Angstgegner antritt
@@ -69,10 +69,10 @@ Vorsichtig rantasten — witzig, aber nicht verletzend.
 ## Interaktive LAN-Features
 
 - [x] **Salz-Barometer** — Voting-Button "War das Spiel salzig?" auf jeder Turnierseite → Träne von Velen auf der Startseite. ✅ **Erledigt** — 🌶️ Button auf Turnierdetail-Seite, Gesamt + salzigstes Turnier auf Home
-- [ ] **Anonymes MVP-Voting** — Nach großen Turnieren Abstimmung (eigener Clan gesperrt).
-- [ ] **Live-Chat / Trash-Talk-Shoutbox** — Anonymes, kleines Chat-Modul unter dem Turnierbaum für schnellen Flame.
-- [ ] **Velen-Coins Wettsystem** — Jeder startet mit 100 Coins, kann vor Matches auf KKK oder AE setzen.
-- [ ] **Wheel of Punishment** — Digitales Glücksrad auf dem Beamer für Verlierer.
+- [x] **Anonymes MVP-Voting** — Nach großen Turnieren Abstimmung (eigener Clan gesperrt). ✅ **Erledigt** — 🏆 Voting-Panel auf abgeschlossenen Turnieren; eigener Clan gesperrt; Echtzeit-Zähler
+- [x] **Live-Chat / Trash-Talk-Shoutbox** — Anonymes, kleines Chat-Modul unter dem Turnierbaum für schnellen Flame. ✅ **Erledigt** — 💬 Echtzeit-Chat unter jedem Turnierbaum mit Voreinstellungen (gg, Bot, Salt, Rematch, CARRY)
+- [x] **Velen-Coins Wettsystem** — Jeder startet mit 100 Coins, kann vor Matches auf KKK oder AE setzen. ✅ **Erledigt** — 💰 Vollständiges Wett-System: Leaderboard, Wetten auf Clan oder Spieler, automatische Abrechnung, Admin-Reset; Route `/coins`
+- [x] **Wheel of Punishment** — Digitales Glücksrad auf dem Beamer für Verlierer. ✅ **Erledigt** — ⚡ Strafenrad auf der Spieler-Seite, würfelt eine zufällige Strafe für den Turnierverlierer aus 12 lustigen Optionen
 - [ ] **Clan-Verräter-Modus** — Geheimes Feature: temporär Punkte für den feindlichen Clan sammeln.
 - [x] **Koffein- & Promille-Tracker** — Ein Tap pro Energy-Drink oder Bier. ✅ **Erledigt** — ☕/🍺 Counter pro Spieler auf der Spieler-Seite, Firestore-synchronisiert, Reset pro Spieler oder alle
 - [x] **Putz-Roulette** — Nach der LAN lost die App aus, wer den Müll rausbringt. ✅ **Erledigt** — 🧹 animiertes Roulette auf der Spieler-Seite, scrollt durch alle Namen und stoppt dramatisch

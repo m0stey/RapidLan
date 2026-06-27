@@ -147,6 +147,77 @@ function PutzRoulette() {
   )
 }
 
+const PUNISHMENTS = [
+  '5 Liegestütze vor allen',
+  'Nächste Runde zahlt der Verlierer',
+  'Peinlichstes Lied auf dem Beamer singen',
+  '10 Sekunden TikTok-Dance',
+  'Den Gewinner 1 Minute lang loben',
+  '1 Energy-Drink auf Ex',
+  'Benutzt 10 Minuten lang eine Maus mit der falschen Hand',
+  'Macht für 1 Spiel das Mikrofon an und kommentiert',
+  'Schreibt im Chat: "GG ich war der schlechteste Spieler"',
+  'Trägt für 1h das Loser-Schild 🪧',
+  'Erklärt dem Gewinner wie gut er ist (30 Sek.)',
+  'Zieht beim nächsten Match mit einer Augenklappe',
+]
+
+function WheelOfPunishment() {
+  const [result, setResult] = useState(null)
+  const [spinning, setSpinning] = useState(false)
+  const [displayText, setDisplayText] = useState('')
+  const intervalRef = useRef(null)
+
+  function spin() {
+    if (spinning) return
+    setSpinning(true)
+    setResult(null)
+    let ticks = 0
+    const total = 20 + Math.floor(Math.random() * 12)
+    intervalRef.current = setInterval(() => {
+      const rnd = PUNISHMENTS[Math.floor(Math.random() * PUNISHMENTS.length)]
+      setDisplayText(rnd)
+      ticks++
+      if (ticks >= total) {
+        clearInterval(intervalRef.current)
+        const final = PUNISHMENTS[Math.floor(Math.random() * PUNISHMENTS.length)]
+        setDisplayText(final)
+        setResult(final)
+        setSpinning(false)
+      }
+    }, 120)
+  }
+
+  useEffect(() => () => clearInterval(intervalRef.current), [])
+
+  return (
+    <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+      <h2 className="font-gaming text-xs tracking-widest uppercase text-zinc-500">⚡ Wheel of Punishment</h2>
+      <div className="space-y-3">
+        <button onClick={spin} disabled={spinning}
+          className="px-5 py-2.5 border border-red-400/40 text-red-400 font-gaming text-xs tracking-widest rounded-lg hover:bg-red-400/10 disabled:opacity-40 transition-colors whitespace-nowrap">
+          {spinning ? 'DREHT…' : '🎰 STRAFE AUSLOSEN'}
+        </button>
+        {(spinning || result) && (
+          <div className={`bg-surface border rounded-xl p-4 transition-all ${result ? 'border-red-400/40' : 'border-border'}`}>
+            <div className={`font-gaming text-sm font-bold tracking-wide transition-all ${result ? 'text-red-400' : 'text-zinc-400'}`}>
+              {displayText || '?'}
+            </div>
+            {result && (
+              <div className="text-xs mt-2 text-zinc-500">⚡ Strafe für den Verlierer!</div>
+            )}
+          </div>
+        )}
+        {!spinning && !result && (
+          <div className="text-zinc-700 text-sm font-gaming tracking-widest">
+            Was bekommt der Verlierer?
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function TeamDrawPanel({ players }) {
   const [teams, setTeams] = useState(null)
 
@@ -206,6 +277,7 @@ export default function PlayersPage() {
   const [showTeams, setShowTeams] = useState(false)
   const [showDrinks, setShowDrinks] = useState(false)
   const [showPutz, setShowPutz]   = useState(false)
+  const [showPunish, setShowPunish] = useState(false)
 
   function sorted(arr) {
     return [...arr].sort((a, b) => b[sortKey] - a[sortKey] || b.points - a.points)
@@ -242,6 +314,13 @@ export default function PlayersPage() {
                 : 'border-border text-zinc-500 hover:text-zinc-300 hover:border-zinc-600'}`}>
             🧹 Putz
           </button>
+          <button onClick={() => setShowPunish(v => !v)}
+            className={`px-3 py-1.5 rounded-lg border text-xs font-gaming tracking-wider transition-colors
+              ${showPunish
+                ? 'border-red-400/60 bg-red-400/10 text-red-400'
+                : 'border-border text-zinc-500 hover:text-zinc-300 hover:border-zinc-600'}`}>
+            ⚡ Strafe
+          </button>
           <div className="flex gap-1 bg-surface border border-border rounded-lg p-1">
             {SORT_OPTS.map(o => (
               <button key={o.key} onClick={() => setSortKey(o.key)}
@@ -266,6 +345,7 @@ export default function PlayersPage() {
       {showTeams && <TeamDrawPanel players={PLAYERS} />}
       {showDrinks && <DrinkTracker />}
       {showPutz && <PutzRoulette />}
+      {showPunish && <WheelOfPunishment />}
 
       {/* Clan comparison */}
       <div className="grid grid-cols-2 gap-4">

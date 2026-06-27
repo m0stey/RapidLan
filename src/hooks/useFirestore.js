@@ -80,6 +80,7 @@ export function useTournaments() {
     await updateDoc(doc(db, 'tournaments', tournament.id), {
       status: 'done',
       champion,
+      completedAt: serverTimestamp(),
     })
   }, [])
 

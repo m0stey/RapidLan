@@ -3,11 +3,14 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useTournaments } from '../hooks/useFirestore'
 import BracketView from '../components/BracketView'
 import FFAEditor from '../components/FFAEditor'
+import MvpVoting from '../components/MvpVoting'
+import ChatBox from '../components/ChatBox'
 import { PLAYERS, FORMATS, CLANS, isTeamFormat, getTeamSize } from '../config'
 import { useGames } from '../contexts/GamesContext'
 import { useScoring } from '../contexts/SettingsContext'
 import { getChampion } from '../engine/bracket'
 import { deriveStats, deriveAngstgegner } from '../engine/stats'
+import { useCoins } from '../hooks/useCoins'
 
 // ── Team builder ─────────────────────────────────────────────────────────────
 
@@ -293,6 +296,109 @@ function SalzBarometer({ tournament, onVote }) {
   )
 }
 
+// ── BetWidget ─────────────────────────────────────────────────────────────────
+
+function BetWidget({ tournament }) {
+  const { placeBet, getBalance, getPlayerBet } = useCoins()
+  const [who, setWho]       = useState(PLAYERS[0].id)
+  const [side, setSide]     = useState('KKK')
+  const [amount, setAmount] = useState(10)
+  const [msg, setMsg]       = useState(null)
+  const [err, setErr]       = useState(null)
+
+  const existingBet = getPlayerBet(who, tournament.id)
+  const balance     = getBalance(who)
+
+  const sides = [
+    { id: 'KKK', label: '🔵 KKK' },
+    { id: 'AE',  label: '🟠 AE'  },
+    ...tournament.participants
+      .filter(p => !isTeamFormat(tournament.format))
+      .map(p => ({ id: p.id, label: p.name })),
+  ]
+
+  async function handleBet() {
+    setMsg(null)
+    setErr(null)
+    try {
+      await placeBet(who, tournament.id, side, amount)
+      setMsg(`Wette platziert: ${amount} Coins auf ${side}.`)
+      setTimeout(() => setMsg(null), 4000)
+    } catch (e) {
+      setErr(e.message)
+      setTimeout(() => setErr(null), 4000)
+    }
+  }
+
+  return (
+    <div className="bg-card border border-border rounded-xl p-5 space-y-4">
+      <div className="flex items-center gap-2">
+        <span className="text-lg">💰</span>
+        <h3 className="font-gaming text-sm font-black text-zinc-400 uppercase tracking-widest">Auf wen wettest du?</h3>
+      </div>
+
+      {existingBet ? (
+        <div className="text-sm text-yellow-400 bg-yellow-400/10 border border-yellow-400/20 rounded-lg px-4 py-3">
+          Du ({who}) hast bereits {existingBet.amount} Coins auf <strong>{existingBet.side}</strong> gesetzt.
+        </div>
+      ) : (
+        <div className="flex items-end gap-3 flex-wrap">
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-gaming text-zinc-600 uppercase tracking-widest">Ich bin:</label>
+            <select
+              value={who}
+              onChange={e => setWho(e.target.value)}
+              className="bg-surface border border-border text-white rounded-lg px-3 py-2 text-sm"
+            >
+              {PLAYERS.map(p => (
+                <option key={p.id} value={p.id}>{p.name} ({getBalance(p.id)} 💰)</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-gaming text-zinc-600 uppercase tracking-widest">Wettziel:</label>
+            <select
+              value={side}
+              onChange={e => setSide(e.target.value)}
+              className="bg-surface border border-border text-white rounded-lg px-3 py-2 text-sm"
+            >
+              {sides.map(s => (
+                <option key={s.id} value={s.id}>{s.label}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-gaming text-zinc-600 uppercase tracking-widest">
+              Einsatz (max {balance}):
+            </label>
+            <input
+              type="number"
+              min="1"
+              max={balance}
+              value={amount}
+              onChange={e => setAmount(Math.min(Number(e.target.value), balance))}
+              className="bg-surface border border-border text-white rounded-lg px-3 py-2 text-sm w-24"
+            />
+          </div>
+
+          <button
+            onClick={handleBet}
+            disabled={amount < 1 || amount > balance}
+            className="px-4 py-2 bg-yellow-500/20 border border-yellow-500/40 hover:bg-yellow-500/30 disabled:opacity-40 text-yellow-400 font-gaming text-xs tracking-widest rounded-lg transition-colors"
+          >
+            Wette platzieren
+          </button>
+        </div>
+      )}
+
+      {msg && <p className="text-green-400 text-sm">{msg}</p>}
+      {err && <p className="text-red-400 text-sm">{err}</p>}
+    </div>
+  )
+}
+
 // ── TournamentDetail ──────────────────────────────────────────────────────────
 
 function TournamentDetail({ tournament, recordToggle, updateFFARanking, finishTournament, voteSalz, games, nemesisPairs }) {
@@ -356,6 +462,12 @@ function TournamentDetail({ tournament, recordToggle, updateFFARanking, finishTo
       )}
 
       <SalzBarometer tournament={tournament} onVote={() => voteSalz(tournament.id)} />
+
+      {tournament.status === 'active' && <BetWidget tournament={tournament} />}
+
+      <MvpVoting tournament={tournament} />
+
+      <ChatBox tournamentId={tournament.id} />
     </div>
   )
 }

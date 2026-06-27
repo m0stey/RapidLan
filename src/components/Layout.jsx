@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Outlet, NavLink, Link } from 'react-router-dom'
 import {
   LayoutDashboard, Trophy, Users, History, Shield, Settings,
-  PanelLeftClose, PanelLeftOpen, Tv,
+  PanelLeftClose, PanelLeftOpen, Tv, Coins,
 } from 'lucide-react'
 import { useScoring } from '../contexts/SettingsContext'
 import { useTournaments } from '../hooks/useFirestore'
@@ -15,6 +15,7 @@ const NAV = [
   { to: '/history',    label: 'Verlauf',      icon: History,         end: false },
   { to: '/roster',     label: 'Roster',       icon: Shield,          end: false },
   { to: '/settings',   label: 'Einstellungen',icon: Settings,        end: false },
+  { to: '/coins',      label: 'Coins',        icon: Coins,           end: false },
 ]
 
 function AppSidebar({ collapsed }) {

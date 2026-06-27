@@ -10,6 +10,7 @@ import HistoryPage from './pages/HistoryPage'
 import RosterPage from './pages/RosterPage'
 import SettingsPage from './pages/SettingsPage'
 import BeamerPage from './pages/BeamerPage'
+import CoinsPage from './pages/CoinsPage'
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="history" element={<HistoryPage />} />
           <Route path="roster" element={<RosterPage />} />
           <Route path="settings" element={<SettingsPage />} />
+          <Route path="coins" element={<CoinsPage />} />
         </Route>
       </Routes>
     </GamesProvider>
