@@ -36,10 +36,8 @@ export default function Home() {
   return (
     <div className="space-y-10">
       <div>
-        <h1 className="font-gaming text-5xl font-black tracking-widest text-white leading-none">
-          RAPID<span className="text-sky-400">LAN</span>
-        </h1>
-        <p className="text-zinc-600 mt-2 tracking-wider text-sm">Velen · Season 2026</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary mb-1">Season 26 · Velen</p>
+        <h1 className="font-display text-5xl uppercase leading-none text-foreground">Dashboard</h1>
       </div>
 
       <ClanWarBar kkkScore={clanScore.KKK} aeScore={clanScore.AE} gameStats={gameStats} />

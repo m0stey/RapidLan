@@ -4,22 +4,34 @@ export default {
   theme: {
     extend: {
       colors: {
-        kkk: {
-          DEFAULT: '#3B82F6',
-          dark: '#1D4ED8',
+        background: '#16161f',
+        foreground: '#f4f4f8',
+        surface:    '#21212e',
+        'surface-2':'#27273a',
+        card:       '#21212e',
+        border:     'rgba(255,255,255,0.10)',
+        primary: {
+          DEFAULT:    '#f97316',
+          foreground: '#16161f',
         },
-        ae: {
-          DEFAULT: '#EF4444',
-          dark: '#DC2626',
+        muted: {
+          DEFAULT:    '#27273a',
+          foreground: '#8b8ba8',
         },
-        bg:      '#09090B',
-        surface: '#18181B',
-        card:    '#27272A',
-        border:  '#3F3F46',
+        kkk:     '#60a5fa',
+        ae:      '#f43f5e',
+        success: '#4ade80',
+        // legacy aliases so old pages keep working
+        bg:      '#16161f',
+        surface2: '#27273a',
       },
       fontFamily: {
-        gaming: ['Orbitron', 'monospace'],
-        ui:     ['Rajdhani', 'sans-serif'],
+        display: ['Anton', 'sans-serif'],
+        body:    ['Inter', 'system-ui', 'sans-serif'],
+        mono:    ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        // legacy aliases
+        gaming: ['Anton', 'sans-serif'],
+        ui:     ['Inter', 'system-ui', 'sans-serif'],
       },
     },
   },
